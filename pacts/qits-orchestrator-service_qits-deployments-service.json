@@ -110,14 +110,16 @@
         }
       },
       "description": "GcSchedule.onSchedule: listPins",
-      "key": "dd837b61",
+      "key": "40bcfb4a",
       "pending": false,
       "providerStates": [
         {
           "name": "an application serving with a rollback version",
           "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
             "applicationName": "contract-app-00000001",
-            "environmentId": "00000000-0000-4000-8000-000000000001"
+            "environmentId": "00000000-0000-4000-8000-000000000001",
+            "version": "2026.101.120000"
           }
         }
       ],
