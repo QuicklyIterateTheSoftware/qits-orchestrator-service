@@ -1,6 +1,7 @@
 package eu.wohlben.qits.orchestrator.persistence;
 
 import eu.wohlben.qits.db.DbRetry;
+import eu.wohlben.qits.id.Ids;
 import eu.wohlben.qits.orchestrator.entity.OpRun;
 import eu.wohlben.qits.orchestrator.entity.OpStep;
 import eu.wohlben.qits.orchestrator.error.RunAlreadyActiveException;
@@ -78,7 +79,7 @@ public class RunStore implements PanacheRepositoryBase<OpRun, UUID> {
             abandon(active, now);
           }
           OpRun run = new OpRun();
-          run.id = UUID.randomUUID();
+          run.id = Ids.newId();
           run.kind = kind;
           run.trigger = trigger.wireName();
           run.dryRun = dryRun;
@@ -89,7 +90,7 @@ public class RunStore implements PanacheRepositoryBase<OpRun, UUID> {
           int seq = 0;
           for (StepDefinition step : steps) {
             OpStep row = new OpStep();
-            row.id = UUID.randomUUID();
+            row.id = Ids.newId();
             row.runId = run.id;
             row.seq = seq++;
             row.stepId = step.id();

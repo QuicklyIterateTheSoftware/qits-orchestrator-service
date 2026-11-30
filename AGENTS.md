@@ -256,6 +256,10 @@ own lineage on its own datasource. Keep appending, never edit an applied migrati
 every migration against an empty schema, so a backfill needs a test that migrates to the version
 before, writes the rows the old code wrote, and migrates the rest of the way.
 
+New ids are UUIDv7: mint them with `eu.wohlben.qits.id.Ids.newId()`; a SQL backfill that mints ids
+uses `uuidv7()`. `UUID.randomUUID()` only for secrets, nonces or kept prefixes, under `@RandomUuid`
+(qits-2910).
+
 ## Identity: two tracks, one set of roles
 
 A request with no `Authorization` header is USER traffic — qits-gateway performed the login and
