@@ -28,8 +28,8 @@ default), which answers 401 without the commissioned client; the image build ove
 `.qits-maven-settings.xml`, which mirrors the exact repository id `qits-maven` — an exact id match
 is what gets past Maven's `external:http:*` blocker.
 
-**The gate is `./mvnw clean verify -Dquarkus.http.test-port=0`**, and since the client landed it
-needs BOTH a node on PATH and `git submodule update --init`. Always `clean` — incremental
+**The gate is `./mvnw clean verify -Dquarkus.http.test-port=0`**. It needs no node and no
+submodule: this service serves no UI (the platform's one UI is qits-landing-app). Always `clean` — incremental
 compilation leaves stale generated classes behind when a shape changes. Port 0 is not optional on
 the deployment host: 8081 is the platform's own npm registry there.
 
@@ -351,7 +351,7 @@ therefore mints an audience from outside the platform — a sibling's bearer is 
   gate-off one: it hands the process `QITS_RESOURCE_DB_*` rather than restating the datasource keys,
   so the jar's own `${…}` indirection is under test, it reads the rows back over JDBC, and **its
   peers are real calls to a dead loopback port** — the honest end-to-end proof that a failure reaches
-  a readable row with none of the suite's fakes involved. It is also the only place the SPA is real.
+  a readable row with none of the suite's fakes involved.
   The six **story** ITs are the gate-ON ones; see below. ITs are skipped by default;
   `-DskipITs=false` runs against the fast-jar and `-Dnative` against the binary.
 - **`PackagedSurfaceIT.PackagedUnderTarget` is the profile base, and its `databaseUrl(property,
@@ -418,8 +418,6 @@ as MockIdp-minted bearers (a person's carries `qits:admin`, a machine's `qits:sy
 - **a run against real infrastructure.** No docker socket, no registry, no second postgres: what
   each peer would actually delete is that peer's own repository's claim. What is proved here is the
   request that went out, the answer that came back and the row it became.
-- **the SPA.** Quinoa is off in the userflow pipeline, so `PackagedSurfaceIT` keeps every claim
-  about the client.
 
 **Editing rules.** A story class installs the taps with `StoryNetwork.install()` in `@BeforeAll` and
 must pin at least one edge, or a later edit could silently empty every diagram in the class. A story
@@ -428,35 +426,6 @@ story end and an in-flight run would put its remaining calls in the next story's
 `assertEdgeCount` in the catalogue is exact: adding a request to a story means updating its count,
 and that is the assertion doing its job. Labels drop the query string, so two routes differing only
 in their query are ONE edge.
-
-## The client
-
-`service/src/main/webui` is the `qits-orchestrator-platform-frontend` submodule (`ignore = all`,
-`update = merge`, `branch = main` — the sibling shape). Quinoa 2.8.2 is pinned by hand in the root
-pom, because Quinoa is in no BOM and its version does not track the platform's.
-
-- **The segment is spelled twice**, `quarkus.quinoa.ui-root-path` here and `baseHref` in the
-  submodule's `angular.json`. A mismatch serves a page whose every asset 404s and nothing on this
-  side notices, so `PackagedSurfaceIT` asserts the `<base href>` string rather than the status.
-- **`ignored-path-prefixes` values are RELATIVE**, matched after `ui-root-path` is stripped: `/api`
-  and `/q`, never `/orchestrator/api`. An absolute value matches nothing and is indistinguishable
-  from an unset key. Setting the key REPLACES Quinoa's derivation, which is why both are spelled by
-  hand. **Add a literal route under `/orchestrator` and its entry here in the same commit** — and
-  give it a segment of its own, because an entry protects a segment and not a string prefix.
-- **The bundle is built OUTSIDE the docker build.** `@qits/ui-components` exists only on the
-  platform's own npm registry, which a `RUN` reaches by no address at all. So
-  both `.config/qits/ci-event-release.yml` and the QA pipeline's gating half build it in the step
-  container (on qits-net), and the Dockerfile neuters Quinoa's install/ci/build commands with
-  `--version`, guards the staged bundle
-  with a `test -f` before the multi-minute native compile, and `cp`s the bundle onto itself so
-  Quinoa's MOVE does not hit overlayfs' EXDEV.
-- **Quinoa is off in test mode and stays off.** Every claim about the SPA belongs in
-  `PackagedSurfaceIT`.
-- **`quarkus-undertow` must never be on the classpath.** It arrives transitively from anything
-  servlet-shaped and takes over the static-resource route Quinoa serves the bundle through — a
-  packaged process that answers the API correctly and the SPA with a 404.
-
-      ./mvnw -pl service -am dependency:tree | grep -i undertow
 
 ## Deliberately not here yet
 

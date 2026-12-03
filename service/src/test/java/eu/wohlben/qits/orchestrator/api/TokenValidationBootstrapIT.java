@@ -86,13 +86,9 @@ import org.junit.jupiter.api.TestMethodOrder;
  * keys were fetched before any caller arrived.
  *
  * <p><b>ITs are skipped by default here and this one does NOT flip that.</b> {@code skipITs} is
- * {@code true} in the root pom because {@link PackagedSurfaceIT} is this module's other integration
- * test and a good half of it is about the CLIENT — the base href at the root, the deep links, the
- * fallback that must not swallow {@code /orchestrator} — which the userflow pipeline deliberately
- * does not build ({@code -Dquarkus.quinoa=false}, since the qits-platform-spa-orchestrator
- * submodule arrives EMPTY in a step container). A blanket {@code -DskipITs=false} would make that
- * run red on a test that is right. {@code .config/qits/ci-event-userflows.yml} names the story
- * classes instead, which is also what keeps the userflow pipeline about these stories and nothing
+ * {@code true} in the root pom because ITs need a {@code package} first and a plain {@code verify}
+ * should not pay for one. {@code .config/qits/ci-event-userflows.yml} names the story classes
+ * instead, which is also what keeps the userflow pipeline about these stories and nothing
  * else — and keeps the property's own meaning ("run everything") intact for the {@code native}
  * profile in service/pom.xml that sets it.
  */

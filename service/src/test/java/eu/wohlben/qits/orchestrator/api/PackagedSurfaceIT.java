@@ -42,10 +42,7 @@ import org.junit.jupiter.api.Test;
  *   <li>every response type reaching Jackson through {@code Response.entity(...)}, which the
  *       build-time analysis cannot see — that is what {@link ApiWireReflection} is for, and a
  *       missing entry there is a 500 in the binary while the JVM suite stays green. The 202 from a
- *       started run is exactly such a response;
- *   <li><b>the client is served, and does not swallow the API.</b> Quinoa is disabled by default in
- *       test mode, so no {@code @QuarkusTest} builds or serves the SPA and every assertion about
- *       {@code /} would pass against a process with no client in it.
+ *       started run is exactly such a response.
  * </ul>
  *
  * <p><b>This is also a place the identity contract is real.</b> A {@code @QuarkusTest} names its
@@ -75,15 +72,6 @@ public class PackagedSurfaceIT {
    * database serves them; what must not be shared is the run log, which both suites assert against.
    */
   private static final String EVENTSTREAM_DATABASE = "orchestrator_it_eventstream";
-
-  /**
-   * The one string that identifies a response as the CLIENT's index.html rather than anything else
-   * this process serves. It is also the string that has to agree with {@code
-   * quarkus.quinoa.ui-root-path} here and with {@code baseHref} in qits-platform-spa-orchestrator's
-   * angular.json, so the probes below double as the check that all three still do. Both are the ROOT
-   * now: this service has a host of its own and serves its client there.
-   */
-  private static final String BASE_HREF = "<base href=\"/\">";
 
   /**
    * Hands the launched artifact a database the way a deployment does — as the generic resource
@@ -268,116 +256,45 @@ public class PackagedSurfaceIT {
   public void theMachineRoutesAreUnderTheSegmentAndAMistypedOneAnswersNoData() {
     asAdmin().when().get("/orchestrator/api/processes").then().statusCode(200);
 
-    // The edge path-routes verbatim, so there is no unprefixed form to fall back to. The client sits
-    // at the root now, so an unprefixed path is inside the SPA fallback's reach and comes back as
-    // the page rather than as a 404 — which is right: /api belongs to no machine surface here.
-    asAdmin()
-        .when()
-        .get("/api/processes")
-        .then()
-        .statusCode(200)
-        .body(Matchers.containsString(BASE_HREF));
+    // The edge path-routes verbatim, so there is no unprefixed form to fall back to.
+    asAdmin().when().get("/api/processes").then().statusCode(404);
 
     String body =
         asAdmin().when().get("/orchestrator/api/nope").then().statusCode(404).extract().asString();
     assertFalse(body.contains("\"steps\""), "a mistyped path must not answer with data: " + body);
   }
 
-  /**
-   * The client is mounted at the root, and its {@code <base href>} agrees with where it is mounted.
-   * The two are configured in different repositories — {@code quarkus.quinoa.ui-root-path} here, {@code
-   * baseHref} in qits-platform-spa-orchestrator's angular.json — and a disagreement serves a page
-   * that loads and then fetches its own JavaScript from a path that 404s. Nothing on this side
-   * notices, which is why the string is asserted rather than the status alone.
-   *
-   * <p><b>It answers anonymously, and that is not a hole in "no anonymous surface".</b> That rule is
-   * about this service's DATA: every route in {@link ProcessController} and {@link RunController} is
-   * {@code @RolesAllowed} and the test above pins a 401 for an unauthenticated read. What is served
-   * here is a static bundle with no configuration in it.
-   */
-  @Test
-  public void theClientIsServedAtTheRootWithABaseHrefThatMatches() {
-    given()
-        .when()
-        .get("/")
-        .then()
-        .statusCode(200)
-        .contentType(ContentType.HTML)
-        .body(Matchers.containsString(BASE_HREF));
-  }
-
-  /**
-   * A deep link is the SPA fallback doing its job: {@code /processes/gc} has no file behind it, and
-   * {@code enable-spa-routing} is what makes a reload or a pasted link reach the Angular router
-   * instead of a 404. An operator shares exactly these addresses.
-   */
-  @Test
-  public void aDeepLinkFallsBackToTheClientSoTheAngularRouterOwnsIt() {
-    given()
-        .when()
-        .get("/processes/gc")
-        .then()
-        .statusCode(200)
-        .contentType(ContentType.HTML)
-        .body(Matchers.containsString(BASE_HREF));
-  }
-
-  /**
-   * THE HALF THAT COSTS SOMETHING IF IT IS WRONG. The SPA fallback is a late-order catch-all over
-   * the WHOLE root now, so any path that matches no route is rerouted to index.html and answers
-   * {@code 200 text/html} — unless {@code quarkus.quinoa.ignored-path-prefixes} claims it first. Its
-   * one entry, {@code /orchestrator}, covers both machine prefixes: matching is by path segment.
-   *
-   * <p>The stake here is the client's own polling: {@code GET /orchestrator/api/runs/<id>} every two
-   * seconds, which would hand a JSON parser an HTML document.
-   *
-   * <p><b>What is asserted is the status and the absence of the client's page — not the absence of
-   * HTML.</b> An ignored path falls to Quarkus' own not-found handler, which answers {@code 404
-   * text/html}: a correct refusal wearing a browser's content type.
-   *
-   * <p>Each entry in the list gets a case here. Add a literal route, add its prefix entry, add its
-   * line below — the same commit.
-   */
+  /** A path that matches no route answers 404, so a JSON parser never gets a page. */
   @Test
   public void aMistypedMachinePathIs404AndNeverThePage() {
     asAdmin()
         .when()
         .get("/orchestrator/api/nope")
         .then()
-        .statusCode(404)
-        .body(Matchers.not(Matchers.containsString(BASE_HREF)));
+        .statusCode(404);
 
     given()
         .when()
         .get("/orchestrator/q/nope")
         .then()
-        .statusCode(404)
-        .body(Matchers.not(Matchers.containsString(BASE_HREF)));
+        .statusCode(404);
   }
 
-  /**
-   * THE BARE SEGMENT IS A MACHINE PATH AND ANSWERS LIKE ONE. {@code /orchestrator} is claimed by
-   * {@code ignored-path-prefixes}, so it never becomes the page; it belongs to no route either, so it
-   * is a 404. The old trailing-slash wart went with the move to the root — {@code /} is the client
-   * now, and there is no bare segment left for a reader to mistype.
-   */
+  /** THE BARE SEGMENT IS A MACHINE PATH AND ANSWERS LIKE ONE: it belongs to no route, so 404. */
   @Test
   public void theBareSegmentIsAMachinePathAndIsA404NeverThePage() {
     given()
         .when()
         .get("/orchestrator")
         .then()
-        .statusCode(404)
-        .body(Matchers.not(Matchers.containsString(BASE_HREF)));
+        .statusCode(404);
 
-    // The old client address, which nothing serves any more. It is claimed by the same entry, so a
-    // stale bookmark gets a 404 rather than a page that would then fetch its assets from /.
+    // The old client address, which nothing serves any more.
     given()
         .when()
         .get("/orchestrator/")
         .then()
-        .statusCode(404)
-        .body(Matchers.not(Matchers.containsString(BASE_HREF)));
+        .statusCode(404);
   }
 
   @Test

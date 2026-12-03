@@ -328,9 +328,8 @@ The per-repository plan and sweep doors are gone (qits-2477): only the landing a
 used them, and the daily gc does that work.
 
 The document is at `/orchestrator/q/openapi`, the browsable UI at `/orchestrator/q/swagger-ui`, and
-readiness at `/orchestrator/q/health/ready`. **The client is served at `/` on this service's own
-host, `orchestrator.<env>.<domain>`.** The machine surface keeps its segment and is path-routed on
-every host, so the client's same-origin calls to `/orchestrator/api/...` are unchanged.
+readiness at `/orchestrator/q/health/ready`. This service serves no UI; its page is in
+qits-landing-app. The machine surface keeps its segment and is path-routed on every host.
 
 ## Configuration
 
@@ -424,9 +423,7 @@ the datasource, which Quarkus opens and migrates at boot regardless.
 ```
 
 Green on a clone with **no docker and no credentials** — the suite spawns its own PostgreSQL from a
-Maven artifact (zonky) and the peers are faked. It needs two things: a **node on PATH** and an
-**initialised webui submodule**, because `verify` runs `package` and `package` is where Quinoa
-builds the client. `./mvnw test` needs neither — Quinoa is off in test mode.
+Maven artifact (zonky) and the peers are faked. It needs no node and no submodule.
 
 `-Dquarkus.http.test-port=0` is not optional on the deployment host: Quarkus' default test port
 8081 is the platform's own npm registry there.
@@ -440,10 +437,9 @@ The stories reach nothing outside the JVM they run in, so they need no docker an
 either. Reading them is the fastest way to see what a run actually does:
 
 ```
-./mvnw verify -Dquarkus.quinoa=false -DskipITs=false \
+./mvnw verify -DskipITs=false \
   "-Dit.test=TokenValidationBootstrapIT,GarbageCollectionRunIT,PeerFailureIT,RunHistoryIT,DeletionRefusalIT"
 open service/target/userstories/index.html
 ```
 
-The image is `docker/Dockerfile`, built from the repo root with the client bundle already in the
-context — see `AGENTS.md`.
+The image is `docker/Dockerfile`, built from the repo root.

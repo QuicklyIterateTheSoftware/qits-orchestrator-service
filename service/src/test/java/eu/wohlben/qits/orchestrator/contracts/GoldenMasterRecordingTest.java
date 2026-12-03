@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
  * <b>Records qits-orchestrator's provider golden masters</b> — {@code golden-masters/} at the
  * repository root, the source of the published golden-master packages ({@code
  * eu.wohlben.qits:qits-orchestrator-golden-masters}, {@code @qits/orchestrator-golden-masters})
- * consumers write their pacts against: qits-orchestrator-frontend, and the agents and the desk
- * that start gc runs. Since ticket qits-2490 the scan and SBOM check processes are recorded beside
+ * consumers write their pacts against: qits-landing-app, and the agents and the desk that start gc
+ * runs. Since ticket qits-2490 the scan and SBOM check processes are recorded beside
  * gc, each under states naming its own {@code kind}.
  *
  * <p>For each (state, operation) pair in {@link #INTERACTIONS} it runs the state ({@link

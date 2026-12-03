@@ -10,7 +10,7 @@ artifacts:
 # operation, recorded by service/.../contracts/GoldenMasterRecordingTest into `golden-masters/`. The
 # platform packages it as `eu.wohlben.qits:qits-orchestrator-golden-masters` and
 # `@qits/orchestrator-golden-masters`, each published only when its content changed — what
-# qits-orchestrator-frontend, and the agents and the desk that start gc runs, pact against.
+# qits-landing-app, and the agents and the desk that start gc runs, pact against.
 # THE PACTS (qits-1163): what qits-eventstream asks qits-events on qits-orchestrator's behalf (the
 # durable listener's catch-up reads; it publishes nothing), flat in `pacts/` as
 # `qits-orchestrator-service_qits-eventstream-javalib_qits-events-service.json`, written by

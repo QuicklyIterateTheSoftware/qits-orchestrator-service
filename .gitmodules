@@ -1,6 +1,0 @@
-[submodule "qits-orchestrator-frontend"]
-	path = service/src/main/webui
-	url = ../qits-orchestrator-frontend.git
-	ignore = all
-	update = merge
-	branch = main
