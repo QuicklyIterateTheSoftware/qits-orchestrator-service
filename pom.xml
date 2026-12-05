@@ -86,7 +86,7 @@
              does not serve is a build that only works on a machine with the right ~/.m2. This is
              the pin the siblings carry (qits-projects, qits-workspaces and
              qits-maintenance all sit on it). -->
-        <qits.eventstream.version>2026.1201.111110</qits.eventstream.version>
+        <qits.eventstream.version>2026.1204.140914</qits.eventstream.version>
         <!-- The user-story framework (test scope). This repository's story catalogue is five IT
              classes (api.TokenValidationBootstrapIT plus service/…/stories/**), so a
              `mvn verify -DskipITs=false -Dit.test=<those five>` also regenerates
@@ -113,20 +113,20 @@
              (provider state, operation) into a pact interaction — orchestrator/src/test/.../
              process/gc/GcContract. One pin per peer GcProcess calls; each moves like every internal
              pin. The pact-jvm version comes with qits-pact-consumer. -->
-        <qits.pact-consumer.version>2026.1106.507</qits.pact-consumer.version>
+        <qits.pact-consumer.version>2026.1205.2328</qits.pact-consumer.version>
         <qits.containers-golden-masters.version>2026.1114.40637</qits.containers-golden-masters.version>
-        <qits.artifacts-golden-masters.version>2026.1204.114717</qits.artifacts-golden-masters.version>
+        <qits.artifacts-golden-masters.version>2026.1204.140944</qits.artifacts-golden-masters.version>
         <qits.deployments-golden-masters.version>2026.1128.140256</qits.deployments-golden-masters.version>
         <qits.ci-golden-masters.version>2026.1119.60052</qits.ci-golden-masters.version>
-        <qits.maintenance-golden-masters.version>2026.1201.193959</qits.maintenance-golden-masters.version>
+        <qits.maintenance-golden-masters.version>2026.1204.145537</qits.maintenance-golden-masters.version>
         <qits.workspaces-golden-masters.version>2026.1126.230805</qits.workspaces-golden-masters.version>
-        <qits.projects-golden-masters.version>2026.1201.221321</qits.projects-golden-masters.version>
+        <qits.projects-golden-masters.version>2026.1204.221920</qits.projects-golden-masters.version>
         <qits.idp-golden-masters.version>2026.1202.215958</qits.idp-golden-masters.version>
         <!-- qits-mirror's, for mirror.sweep (qits-2253): the first version recording sweepGc. -->
-        <qits.mirror-golden-masters.version>2026.1121.190031</qits.mirror-golden-masters.version>
+        <qits.mirror-golden-masters.version>2026.1204.131933</qits.mirror-golden-masters.version>
         <!-- qits-toggles', for toggles.retirement (qits-2703): the first version recording
              runToggleRetirement. A first adoption, so no bump brought it. -->
-        <qits.toggles-golden-masters.version>2026.1127.175056</qits.toggles-golden-masters.version>
+        <qits.toggles-golden-masters.version>2026.1204.164512</qits.toggles-golden-masters.version>
         <qits.maven.repository.url>https://registry.qits.wohlben.eu/artifacts/maven/maven</qits.maven.repository.url>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
