@@ -126,7 +126,7 @@
         <qits.mirror-golden-masters.version>2026.1204.131933</qits.mirror-golden-masters.version>
         <!-- qits-toggles', for toggles.retirement (qits-2703): the first version recording
              runToggleRetirement. A first adoption, so no bump brought it. -->
-        <qits.toggles-golden-masters.version>2026.1204.164512</qits.toggles-golden-masters.version>
+        <qits.toggles-golden-masters.version>2026.1205.210652</qits.toggles-golden-masters.version>
         <qits.maven.repository.url>https://registry.qits.wohlben.eu/artifacts/maven/maven</qits.maven.repository.url>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
