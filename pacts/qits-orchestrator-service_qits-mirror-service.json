@@ -82,7 +82,7 @@
                 "failure": null,
                 "kept": 0,
                 "pinned": 0,
-                "type": "maven-proxy"
+                "type": "go-proxy"
               }
             ]
           },
