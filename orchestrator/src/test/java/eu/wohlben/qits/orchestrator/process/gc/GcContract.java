@@ -353,6 +353,58 @@ final class GcContract {
   /** Both tenant reads, in the order the tenant makes them. */
   static final List<GoldenInteraction> TENANT_READS = List.of(IDP_DISCOVERY, IDP_JWKS);
 
+  // --- qits-ingress-core's gate (qits-3260), made only with tls: wildcard -------------------------
+  // Not gc steps: the gate in service/ makes them on a request that carries the credential.
+  // IngressIdpPactTest makes them with the library's own IdpCalls.
+
+  /** A caller's Basic client id and secret, relayed verbatim to {@code POST /idp/token}. */
+  static final GoldenInteraction GATE_GRANT =
+      GoldenInteraction.of(
+              Trigger.of("call", "call", "qits-ingress-core's gate (a Basic client id and secret)"),
+              "a service client with the system role",
+              "issueToken")
+          .header("Authorization", "{authorization}")
+          .consumes("access_token");
+
+  /** A {@code qits_tok_} value, asked about with this service's own client. */
+  static final GoldenInteraction GATE_INTROSPECT =
+      GoldenInteraction.of(
+              Trigger.of("call", "call", "qits-ingress-core's gate (a qits_tok_ value)"),
+              "a commissioned token",
+              "introspectToken")
+          .header("Authorization", "{authorization}")
+          .consumes("accessToken", "expiresIn");
+
+  /** idp's refusal of a deleted token: only the status is read. */
+  static final GoldenInteraction GATE_INTROSPECT_REFUSED =
+      GoldenInteraction.of(
+              Trigger.of("call", "call", "qits-ingress-core's gate (a deleted qits_tok_ value)"),
+              "a commissioned token that was deleted",
+              "introspectToken")
+          .header("Authorization", "{authorization}");
+
+  /** A browser's {@code qits-session} cookie on a session path (swagger-ui, the API document). */
+  static final GoldenInteraction GATE_SESSION =
+      GoldenInteraction.of(
+              Trigger.of("call", "call", "qits-ingress-core's session gate (a session cookie)"),
+              "a signed-in person",
+              "introspectSession")
+          .header("Authorization", "{authorization}")
+          .consumes("userId", "expiresAt");
+
+  /** idp's answer for a session it does not know: only the status is read. */
+  static final GoldenInteraction GATE_SESSION_REFUSED =
+      GoldenInteraction.of(
+              Trigger.of("call", "call", "qits-ingress-core's session gate (an unknown cookie)"),
+              "no session with the given token",
+              "introspectSession")
+          .header("Authorization", "{authorization}");
+
+  /** The gate's calls, in the qits-idp pact beside the tenant's reads. */
+  static final List<GoldenInteraction> GATE =
+      List.of(
+          GATE_GRANT, GATE_INTROSPECT, GATE_INTROSPECT_REFUSED, GATE_SESSION, GATE_SESSION_REFUSED);
+
   // --- the artifacts cleanup doors (qits-2138) ---------------------------------------------------
 
   /**
@@ -484,6 +536,7 @@ final class GcContract {
     if (target.equals(PeerTarget.IDP)) {
       rows.add(TOKEN_MINT);
       rows.addAll(TENANT_READS);
+      rows.addAll(GATE);
     }
     if (target.equals(PeerTarget.MAINTENANCE)) {
       // The scan and SBOM check processes' calls (qits-2490): one pact per peer, whoever calls.
