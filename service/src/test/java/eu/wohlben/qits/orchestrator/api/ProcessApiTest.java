@@ -563,7 +563,7 @@ class ProcessApiTest {
         .body("steps[14].request.method", equalTo("POST"))
         .body(
             "steps[14].request.url",
-            equalTo("http://dev-qits-workspaces:8080/workspaces/api/gc/branches"))
+            equalTo("http://dev-qits-workspaces-goservice:8080/workspaces/api/gc/branches"))
         .body("steps[14].request.body", nullValue())
         .body("steps[14].response", nullValue())
         .body("steps[14].responseBytes", equalTo(full.getInt("steps[14].responseBytes")))

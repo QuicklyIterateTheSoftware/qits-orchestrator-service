@@ -432,7 +432,7 @@ class GcProcessTest {
         "http://dev-qits-maintenance:8080/maintenance/api/pins",
         steps.get("pins.dependencies").requestUrl);
     assertEquals(
-        "http://dev-qits-workspaces:8080/workspaces/api/pins", steps.get("pins.workspaces").requestUrl);
+        "http://dev-qits-workspaces-goservice:8080/workspaces/api/pins", steps.get("pins.workspaces").requestUrl);
     assertEquals(
         "http://dev-qits-projects:8080/projects/api/pins", steps.get("pins.projects").requestUrl);
     assertEquals(

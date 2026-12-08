@@ -114,7 +114,7 @@
       "httpStatus": 200,
       "request": {
         "method": "GET",
-        "url": "http://dev-qits-workspaces:8080/workspaces/api/pins",
+        "url": "http://dev-qits-workspaces-goservice:8080/workspaces/api/pins",
         "body": null
       },
       "response": null,
@@ -321,7 +321,7 @@
       "httpStatus": 200,
       "request": {
         "method": "POST",
-        "url": "http://dev-qits-workspaces:8080/workspaces/api/gc/branches",
+        "url": "http://dev-qits-workspaces-goservice:8080/workspaces/api/gc/branches",
         "body": null
       },
       "response": null,

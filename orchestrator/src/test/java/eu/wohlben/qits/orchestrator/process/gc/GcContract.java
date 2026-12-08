@@ -96,7 +96,7 @@ final class GcContract {
   static final GoldenMasters MAINTENANCE =
       GoldenMasters.of("qits-maintenance-service", "qits-maintenance");
   static final GoldenMasters WORKSPACES =
-      GoldenMasters.of("qits-workspaces-service", "qits-workspaces");
+      GoldenMasters.of("qits-workspaces-goservice", "qits-workspaces");
   static final GoldenMasters PROJECTS = GoldenMasters.of("qits-projects-service", "qits-projects");
   static final GoldenMasters GITHOST = GoldenMasters.of("qits-githost-goservice", "qits-githost");
   static final GoldenMasters IDP = GoldenMasters.of("qits-idp-service", "qits-idp");
@@ -173,7 +173,7 @@ final class GcContract {
                   .consumes("[]")
                   .anyLength("$"),
               NOTHING),
-          // qits-workspaces-service. anyLength("pins"): this service reads no field of a pin, only
+          // qits-workspaces-goservice. anyLength("pins"): this service reads no field of a pin, only
           // the array's presence (GcSummaries#workspaceLaunchPins counts it for the step's line, and
           // the whole answer rides to qits-artifacts verbatim — see pinsFromBody). Pinning the count
           // would bind this consumer to how many image kinds qits-workspaces happens to launch today
