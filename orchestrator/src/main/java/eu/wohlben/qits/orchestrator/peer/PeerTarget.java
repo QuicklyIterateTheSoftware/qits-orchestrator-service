@@ -1,7 +1,7 @@
 package eu.wohlben.qits.orchestrator.peer;
 
 /**
- * The ten peers, by their wire name.
+ * The eleven peers, by their wire name.
  *
  * <p>Constants rather than an enum because the same string is two things at once: the value a step
  * reports as its {@code target}, and the middle of the config key {@code
@@ -26,8 +26,14 @@ public final class PeerTarget {
   /** qits-platform-deployments — the image shas a restart or a rollback would pull. */
   public static final String DEPLOYMENTS = "deployments";
 
-  /** qits-projects — the repository catalogue the branch sweep runs over. */
+  /** qits-projects — the project launch pins and the tag sweep. */
   public static final String PROJECTS = "projects";
+
+  /**
+   * qits-githost-goservice — the repository catalogue the branch sweep runs over, since the githost
+   * owns the repository rows (qits-3387).
+   */
+  public static final String GITHOST = "githost";
 
   /** qits-workspaces — branch semantics and the merged-branch sweep. */
   public static final String WORKSPACES = "workspaces";

@@ -99,7 +99,7 @@ class ProcessApiTest {
         "/containers/api/gc/build-cache",
         FakePeers.Scripted.ok("{\"host\":{\"reclaimedBytes\":0},\"builders\":[]}"));
     peers.answer(
-        "/projects/api/repositories",
+        "/githost/api/repository-records",
         FakePeers.Scripted.ok(
             "{\"repositories\":[{\"id\":\"r-1\",\"projectId\":\"p-1\",\"name\":\"qits-ci\","
                 + "\"mainBranch\":\"main\"}]}"));
@@ -237,7 +237,7 @@ class ProcessApiTest {
                 "pins.workspaces",
                 "pins.projects"))
         .body("find { it.kind == 'gc' }.steps[13].id", equalTo("repos.catalogue"))
-        .body("find { it.kind == 'gc' }.steps[13].target", equalTo("projects"))
+        .body("find { it.kind == 'gc' }.steps[13].target", equalTo("githost"))
         .body("find { it.kind == 'gc' }.steps[14].id", equalTo("branches.sweep"))
         .body("find { it.kind == 'gc' }.steps[14].target", equalTo("workspaces"))
         .body(

@@ -122,8 +122,10 @@ public class PackagedSurfaceIT {
       overrides.put("qits.orchestrator.targets.containers-url", dead);
       overrides.put("qits.orchestrator.targets.ci-url", dead);
       overrides.put("qits.orchestrator.targets.deployments-url", dead);
-      // projects and workspaces are the merged-branch sweep's two peers (2026-08-25).
+      // projects and workspaces are the merged-branch sweep's two peers (2026-08-25); the
+      // catalogue moved from projects to the githost (qits-3387).
       overrides.put("qits.orchestrator.targets.projects-url", dead);
+      overrides.put("qits.orchestrator.targets.githost-url", dead);
       overrides.put("qits.orchestrator.targets.workspaces-url", dead);
       // maintenance is the pin source the registry keeps against for what repositories' mains
       // reference (2026-09-04).

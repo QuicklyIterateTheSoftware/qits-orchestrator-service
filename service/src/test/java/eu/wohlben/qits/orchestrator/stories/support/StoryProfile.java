@@ -87,19 +87,20 @@ public class StoryProfile extends PackagedSurfaceIT.PackagedUnderTarget {
    */
   public static final String CLIENT_SECRET = "story-orchestrator-client-secret";
 
-  /** The ten peers and the target url key each one is read from — {@code PeerTarget}'s constants. */
+  /** The eleven peers and the target url key each one is read from — {@code PeerTarget}'s constants. */
   private static final Map<String, String> TARGET_URL_KEYS =
-      Map.of(
-          "artifacts", "qits.orchestrator.targets.artifacts-url",
-          "containers", "qits.orchestrator.targets.containers-url",
-          "ci", "qits.orchestrator.targets.ci-url",
-          "deployments", "qits.orchestrator.targets.deployments-url",
-          "projects", "qits.orchestrator.targets.projects-url",
-          "workspaces", "qits.orchestrator.targets.workspaces-url",
-          "maintenance", "qits.orchestrator.targets.maintenance-url",
-          "idp", "qits.orchestrator.targets.idp-url",
-          "mirror", "qits.orchestrator.targets.mirror-url",
-          "toggles", "qits.orchestrator.targets.toggles-url");
+      Map.ofEntries(
+          Map.entry("artifacts", "qits.orchestrator.targets.artifacts-url"),
+          Map.entry("containers", "qits.orchestrator.targets.containers-url"),
+          Map.entry("ci", "qits.orchestrator.targets.ci-url"),
+          Map.entry("deployments", "qits.orchestrator.targets.deployments-url"),
+          Map.entry("projects", "qits.orchestrator.targets.projects-url"),
+          Map.entry("githost", "qits.orchestrator.targets.githost-url"),
+          Map.entry("workspaces", "qits.orchestrator.targets.workspaces-url"),
+          Map.entry("maintenance", "qits.orchestrator.targets.maintenance-url"),
+          Map.entry("idp", "qits.orchestrator.targets.idp-url"),
+          Map.entry("mirror", "qits.orchestrator.targets.mirror-url"),
+          Map.entry("toggles", "qits.orchestrator.targets.toggles-url"));
 
   @Override
   public Map<String, String> getConfigOverrides() {

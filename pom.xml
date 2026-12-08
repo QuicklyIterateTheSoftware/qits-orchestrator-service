@@ -121,6 +121,9 @@
         <qits.maintenance-golden-masters.version>2026.1207.134310</qits.maintenance-golden-masters.version>
         <qits.workspaces-golden-masters.version>2026.1126.230805</qits.workspaces-golden-masters.version>
         <qits.projects-golden-masters.version>2026.1207.232039</qits.projects-golden-masters.version>
+        <!-- qits-githost-goservice's, for repos.catalogue (qits-3387): the first version recording
+             `declared` on listRepositoryRecords. -->
+        <qits.githost-golden-masters.version>2026.1208.101250</qits.githost-golden-masters.version>
         <qits.idp-golden-masters.version>2026.1202.215958</qits.idp-golden-masters.version>
         <!-- qits-mirror's, for mirror.sweep (qits-2253): the first version recording sweepGc. -->
         <qits.mirror-golden-masters.version>2026.1207.72920</qits.mirror-golden-masters.version>
@@ -344,6 +347,11 @@
                 <groupId>${project.groupId}</groupId>
                 <artifactId>qits-projects-golden-masters</artifactId>
                 <version>${qits.projects-golden-masters.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>qits-githost-golden-masters</artifactId>
+                <version>${qits.githost-golden-masters.version}</version>
             </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>

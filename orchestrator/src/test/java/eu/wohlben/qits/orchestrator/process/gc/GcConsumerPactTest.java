@@ -66,6 +66,7 @@ class GcConsumerPactTest {
           PeerTarget.MAINTENANCE,
           PeerTarget.WORKSPACES,
           PeerTarget.PROJECTS,
+          PeerTarget.GITHOST,
           PeerTarget.IDP,
           PeerTarget.MIRROR,
           PeerTarget.TOGGLES);

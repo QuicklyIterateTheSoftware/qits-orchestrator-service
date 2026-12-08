@@ -407,7 +407,7 @@ public class PeerFailureIT {
     to(StoryPeers.WORKSPACES, StoryPeers.read(StoryPeers.WORKSPACE_LAUNCH_PINS_PATH));
     to(StoryPeers.PROJECTS, StoryPeers.read(StoryPeers.PROJECT_LAUNCH_PINS_PATH));
     to(StoryPeers.DEPLOYMENTS, StoryPeers.read(StoryPeers.PINS_PATH));
-    to(StoryPeers.PROJECTS, StoryPeers.read(StoryPeers.REPOSITORIES_PATH));
+    to(StoryPeers.GITHOST, StoryPeers.read(StoryPeers.REPOSITORIES_PATH));
     to(StoryPeers.DEPLOYMENTS, StoryPeers.read(StoryPeers.CLAIMS_PATH));
     // …and the mirror's own pair, which the five pins do not guard (qits-2253).
     to(StoryPeers.MAINTENANCE, StoryPeers.read(StoryPeers.MIRROR_IMAGE_PINS_PATH));

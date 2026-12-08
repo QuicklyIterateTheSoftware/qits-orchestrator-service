@@ -449,7 +449,7 @@ public class ProviderStates {
         "/containers/api/gc/build-cache",
         FakePeers.Scripted.ok("{\"host\":{\"reclaimedBytes\":0},\"builders\":[]}"));
     peers.answer(
-        "/projects/api/repositories",
+        "/githost/api/repository-records",
         FakePeers.Scripted.ok(
             "{\"repositories\":[{\"id\":\"r-1\",\"projectId\":\"p-1\",\"name\":\"qits-ci\","
                 + "\"mainBranch\":\"main\"}]}"));
@@ -809,7 +809,7 @@ public class ProviderStates {
         "repos.catalogue",
         new SeededStep(
             "GET",
-            "/projects/api/repositories",
+            "/githost/api/repository-records",
             "{\"repositories\":[]}",
             "0 repositories"));
     steps.put(

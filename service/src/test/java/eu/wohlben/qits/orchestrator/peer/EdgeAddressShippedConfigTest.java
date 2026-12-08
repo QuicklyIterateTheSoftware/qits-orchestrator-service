@@ -44,6 +44,7 @@ class EdgeAddressShippedConfigTest {
     TARGETS.put(
         "qits.orchestrator.targets.deployments-url", "https://deployments.qits.example.test");
     TARGETS.put("qits.orchestrator.targets.projects-url", "https://projects.qits.example.test");
+    TARGETS.put("qits.orchestrator.targets.githost-url", "https://githost.qits.example.test");
     TARGETS.put("qits.orchestrator.targets.workspaces-url", "https://workspaces.qits.example.test");
     TARGETS.put(
         "qits.orchestrator.targets.maintenance-url", "https://maintenance.qits.example.test");
