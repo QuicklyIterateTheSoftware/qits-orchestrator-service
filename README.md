@@ -39,7 +39,7 @@ so what comes after it still runs.
 | `containers.images` | containers | `POST /containers/api/gc/images` | pins.deployments |
 | `containers.volumes` | containers | `POST /containers/api/gc/volumes` | usage.before |
 | `containers.build-cache` | containers | `POST /containers/api/gc/build-cache` | usage.before |
-| `repos.catalogue` | projects | `GET /projects/api/repositories` | — |
+| `repos.catalogue` | githost | `GET /githost/api/repository-records` (the githost owns the repository rows, qits-3387) | — |
 | `branches.sweep` | workspaces | `POST /workspaces/api/gc/branches {dryRun, repositories, keepPrefixes}` | repos.catalogue |
 | `tags.sweep` | projects | `POST /projects/api/gc/tags {dryRun, pins}` | pins.deployments, pins.ci, pins.dependencies, pins.workspaces, pins.projects, repos.catalogue |
 | `claims.idp-clients` | deployments | `GET /deployments/api/claims/idp-clients` | — |
@@ -342,7 +342,8 @@ and overridable by environment without a rebuild.
 | `qits.orchestrator.targets.containers-url` | `https://containers.qits.${QITS_DOMAIN}` | where qits-containers is |
 | `qits.orchestrator.targets.ci-url` | `https://ci.qits.${QITS_DOMAIN}` | where qits-ci is |
 | `qits.orchestrator.targets.deployments-url` | `https://deployments.qits.${QITS_DOMAIN}` | where the deployer is |
-| `qits.orchestrator.targets.projects-url` | `https://projects.qits.${QITS_DOMAIN}` | where the repository catalogue is |
+| `qits.orchestrator.targets.projects-url` | `https://projects.qits.${QITS_DOMAIN}` | where the project launch pins and the tag sweep are |
+| `qits.orchestrator.targets.githost-url` | `https://githost.qits.${QITS_DOMAIN}` | where the repository catalogue is (qits-3387) |
 | `qits.orchestrator.targets.workspaces-url` | `https://workspaces.qits.${QITS_DOMAIN}` | where branch semantics live |
 | `qits.orchestrator.targets.maintenance-url` | `https://maintenance.qits.${QITS_DOMAIN}` | where the dependency pins are |
 | `qits.orchestrator.targets.idp-url` | `https://idp.qits.${QITS_DOMAIN}` | where the service-client store is |
@@ -397,7 +398,7 @@ this application's own qits-idp service client and injects `QITS_RESOURCE_IDP_UR
 qits-idp's edge host `https://idp.qits.<domain>/idp` and `dev-qits-orchestrator`). No configuration entry names any of
 the three, and the old `QUARKUS_OIDC_CLIENT_ARTIFACTS_*` fallback is gone. A token is cut for the
 PLATFORM rather than for one receiver — qits-idp puts `qits-platform` on every token it mints and
-every peer accepts it — so one client and one audience serve all ten peers, and what this service
+every peer accepts it — so one client and one audience serve all eleven peers, and what this service
 may do at a peer is decided by its roles.
 
 One switch, `quarkus.oidc-client.qits.client-enabled`: shipped **true**, because every deployment
@@ -473,7 +474,7 @@ Maven artifact (zonky) and the peers are faked. It needs no node and no submodul
 
 Integration tests are skipped by default. `-DskipITs=false` runs them against the fast-jar —
 `PackagedSurfaceIT`, and the five **user-story** classes that drive a whole gc run against an in-JVM
-stand-in for all ten peers and emit `service/target/userstories/` (see `AGENTS.md`); `-Dnative`
+stand-in for all eleven peers and emit `service/target/userstories/` (see `AGENTS.md`); `-Dnative`
 builds the GraalVM binary (`.sdkmanrc` names `25.0.2-graalce`) and runs it against that.
 
 The stories reach nothing outside the JVM they run in, so they need no docker and no credentials

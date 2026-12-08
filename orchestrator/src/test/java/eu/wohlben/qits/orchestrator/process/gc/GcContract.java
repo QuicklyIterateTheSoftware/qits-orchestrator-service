@@ -98,23 +98,25 @@ final class GcContract {
   static final GoldenMasters WORKSPACES =
       GoldenMasters.of("qits-workspaces-service", "qits-workspaces");
   static final GoldenMasters PROJECTS = GoldenMasters.of("qits-projects-service", "qits-projects");
+  static final GoldenMasters GITHOST = GoldenMasters.of("qits-githost-goservice", "qits-githost");
   static final GoldenMasters IDP = GoldenMasters.of("qits-idp-service", "qits-idp");
   static final GoldenMasters MIRROR = GoldenMasters.of("qits-mirror-service", "qits-mirror");
   static final GoldenMasters TOGGLES = GoldenMasters.of("qits-toggles-service", "qits-toggles");
 
   /** The peer each {@link PeerTarget} is. */
   static final Map<String, GoldenMasters> PEERS =
-      Map.of(
-          PeerTarget.CONTAINERS, CONTAINERS,
-          PeerTarget.ARTIFACTS, ARTIFACTS,
-          PeerTarget.DEPLOYMENTS, DEPLOYMENTS,
-          PeerTarget.CI, CI,
-          PeerTarget.MAINTENANCE, MAINTENANCE,
-          PeerTarget.WORKSPACES, WORKSPACES,
-          PeerTarget.PROJECTS, PROJECTS,
-          PeerTarget.IDP, IDP,
-          PeerTarget.MIRROR, MIRROR,
-          PeerTarget.TOGGLES, TOGGLES);
+      Map.ofEntries(
+          Map.entry(PeerTarget.CONTAINERS, CONTAINERS),
+          Map.entry(PeerTarget.ARTIFACTS, ARTIFACTS),
+          Map.entry(PeerTarget.DEPLOYMENTS, DEPLOYMENTS),
+          Map.entry(PeerTarget.CI, CI),
+          Map.entry(PeerTarget.MAINTENANCE, MAINTENANCE),
+          Map.entry(PeerTarget.WORKSPACES, WORKSPACES),
+          Map.entry(PeerTarget.PROJECTS, PROJECTS),
+          Map.entry(PeerTarget.GITHOST, GITHOST),
+          Map.entry(PeerTarget.IDP, IDP),
+          Map.entry(PeerTarget.MIRROR, MIRROR),
+          Map.entry(PeerTarget.TOGGLES, TOGGLES));
 
   // --- the rows ----------------------------------------------------------------------------------
 
@@ -190,13 +192,15 @@ final class GcContract {
           // qits-projects-service
           row(PeerTarget.PROJECTS, GcProcess.PINS_PROJECTS, "an agent launch image in use",
               "listLaunchPins", NOTHING, "pins[]"),
-          row(PeerTarget.PROJECTS, GcProcess.REPOS_CATALOGUE, "a project with 3 repositories",
-              "listRepositories", NOTHING,
-              "repositories[].id", "repositories[].name", "repositories[].mainBranch"),
           row(PeerTarget.PROJECTS, GcProcess.TAGS_SWEEP, "repositories with decommissionable tags",
               "collectTags", GcContract::pinsFromBody,
               "deleted[].host", "deleted[].twin", "repositories", "errors[]", "dryRun",
               "kept.newest", "kept.pinnedVersion", "kept.gitlink", "kept.inFlight", "kept.young"),
+          // qits-githost-goservice: the repository catalogue, the githost's rows since it owns
+          // them (qits-3387). A row's name and main branch may be null while it is not named yet.
+          row(PeerTarget.GITHOST, GcProcess.REPOS_CATALOGUE, "a project with repository rows",
+              "listRepositoryRecords", NOTHING,
+              "repositories[].id", "repositories[].name", "repositories[].mainBranch"),
           // qits-idp-service. The GC door is called, like every peer, with this service's own
           // BEARER (PeerClient sends `Authorization: Bearer <PeerTokens' token>`), which that door
           // alone accepts for a qits:system service client: the state is the one judged by the

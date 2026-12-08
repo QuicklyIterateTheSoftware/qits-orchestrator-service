@@ -50,7 +50,7 @@ class GcProcessTest {
   private static final String IMAGES = "/containers/api/gc/images";
   private static final String VOLUMES = "/containers/api/gc/volumes";
   private static final String BUILD_CACHE = "/containers/api/gc/build-cache";
-  private static final String CATALOGUE = "/projects/api/repositories";
+  private static final String CATALOGUE = "/githost/api/repository-records";
   private static final String BRANCHES = "/workspaces/api/gc/branches";
   private static final String TAGS = "/projects/api/gc/tags";
   private static final String CLAIMS = "/deployments/api/claims/idp-clients";
@@ -212,8 +212,10 @@ class GcProcessTest {
         CATALOGUE,
         FakePeers.Scripted.ok(
             """
-            {"repositories":[{"id":"r-1","projectId":"p-1","name":"qits-ci","mainBranch":"main"},
-                             {"id":"r-2","projectId":"p-1","name":"qits-docs","mainBranch":"main"}]}
+            {"repositories":[{"id":"r-1","projectId":"p-1","name":"qits-ci","mainBranch":"main",
+                              "declared":true},
+                             {"id":"r-2","projectId":"p-1","name":"qits-docs","mainBranch":"main",
+                              "declared":true}]}
             """));
     peers.answer(
         BRANCHES,
@@ -862,7 +864,7 @@ class GcProcessTest {
 
   @Test
   void aBrokenCatalogueReadSkipsTheTagsSweepToo() {
-    peers.answer(CATALOGUE, FakePeers.Scripted.unreachable("qits-projects: no route"));
+    peers.answer(CATALOGUE, FakePeers.Scripted.unreachable("qits-githost: no route"));
 
     UUID id = executor.start("gc", RunTrigger.MANUAL, false);
     awaitClosed(id);
@@ -871,6 +873,114 @@ class GcProcessTest {
     assertEquals(RunStatus.SKIPPED.name(), steps.get("tags.sweep").status);
     assertEquals("skipped: repos.catalogue failed", steps.get("tags.sweep").error);
     assertEquals(RunStatus.SKIPPED.name(), steps.get("branches.sweep").status);
+  }
+
+  // --- repos.catalogue: the githost's repository rows (qits-3387) --------------------------------
+
+  @Test
+  void theCatalogueIsTheGithostsRowsAndTheBranchSweepGetsIdNameAndMainBranchOfEach() {
+    peers.answer(
+        CATALOGUE,
+        FakePeers.Scripted.ok(
+            """
+            {"repositories":[
+              {"id":"r-1","projectId":"p-1","name":"qits-ci","mainBranch":"trunk","declared":true,
+               "shortSlug":"qcis","archived":false},
+              {"id":"r-2","projectId":"p-1","name":null,"mainBranch":null,"declared":false},
+              {"id":"","name":"no-id"},
+              {"name":"no-id-either"}]}
+            """));
+
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    awaitClosed(id);
+
+    OpStep catalogue = stepsOf(id).get("repos.catalogue");
+    assertEquals(RunStatus.SUCCEEDED.name(), catalogue.status);
+    assertEquals("githost", catalogue.target);
+    assertEquals("GET", catalogue.requestMethod);
+    assertEquals(
+        "http://dev-qits-githost-goservice:8080/githost/api/repository-records",
+        catalogue.requestUrl);
+    assertEquals("4 repositories in the catalogue", catalogue.summary);
+    assertEquals(1, peers.callsTo(CATALOGUE));
+    assertEquals(0, peers.callsTo("/projects/api/repositories"), "qits-projects is not asked");
+
+    // A row with no id is no repository to sweep; a row not named yet sweeps with empty strings,
+    // as it did when qits-projects answered.
+    JsonNode repositories = json(peers.bodiesFor(BRANCHES).getFirst()).path("repositories");
+    assertEquals(
+        json(
+            """
+            [{"id":"r-1","name":"qits-ci","mainBranch":"trunk"},
+             {"id":"r-2","name":"","mainBranch":""}]
+            """),
+        repositories);
+  }
+
+  @Test
+  void anEmptyCatalogueSweepsNoRepositoryAndStillRunsTheTagsSweep() {
+    peers.answer(CATALOGUE, FakePeers.Scripted.ok("{\"repositories\":[]}"));
+
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    awaitClosed(id);
+
+    Map<String, OpStep> steps = stepsOf(id);
+    assertEquals(RunStatus.SUCCEEDED.name(), steps.get("repos.catalogue").status);
+    assertEquals("0 repositories in the catalogue", steps.get("repos.catalogue").summary);
+    assertEquals(0, json(peers.bodiesFor(BRANCHES).getFirst()).path("repositories").size());
+    assertEquals(RunStatus.SUCCEEDED.name(), steps.get("tags.sweep").status);
+  }
+
+  @Test
+  void aGithostThatIsDownFailsTheCatalogueAndSkipsBothSweeps() {
+    peers.answer(CATALOGUE, FakePeers.Scripted.unreachable("qits-githost: no route"));
+
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    OpRun run = awaitClosed(id);
+
+    assertEquals(RunStatus.FAILED.name(), run.status);
+    Map<String, OpStep> steps = stepsOf(id);
+    assertEquals(RunStatus.FAILED.name(), steps.get("repos.catalogue").status);
+    assertEquals("qits-githost: no route", steps.get("repos.catalogue").error);
+    assertEquals("skipped: repos.catalogue failed", steps.get("branches.sweep").error);
+    assertEquals("skipped: repos.catalogue failed", steps.get("tags.sweep").error);
+    assertTrue(peers.bodiesFor(BRANCHES).isEmpty());
+    assertTrue(peers.bodiesFor(TAGS).isEmpty());
+    // Nothing else waits on it: the container stores are still collected.
+    assertEquals(RunStatus.SUCCEEDED.name(), steps.get("containers.images").status);
+  }
+
+  @Test
+  void aCatalogueTheGithostRefusesIsAFailedStepNamingTheStatus() {
+    peers.answer(CATALOGUE, FakePeers.Scripted.status(403, "{\"error\":\"forbidden\"}"));
+
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    awaitClosed(id);
+
+    Map<String, OpStep> steps = stepsOf(id);
+    OpStep catalogue = steps.get("repos.catalogue");
+    assertEquals(RunStatus.FAILED.name(), catalogue.status);
+    assertEquals(403, catalogue.httpStatus);
+    assertEquals(
+        "http://dev-qits-githost-goservice:8080/githost/api/repository-records answered 403",
+        catalogue.error);
+    assertEquals(RunStatus.SKIPPED.name(), steps.get("branches.sweep").status);
+    assertEquals(RunStatus.SKIPPED.name(), steps.get("tags.sweep").status);
+  }
+
+  @Test
+  void aMalformedCatalogueNamesNoRepositoryToTheBranchSweep() {
+    peers.answer(CATALOGUE, FakePeers.Scripted.ok("not json"));
+
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    awaitClosed(id);
+
+    // As before the move: a 200 the step cannot read is an empty iteration set, so the branch sweep
+    // examines no repository and deletes nothing.
+    Map<String, OpStep> steps = stepsOf(id);
+    assertEquals(RunStatus.SUCCEEDED.name(), steps.get("repos.catalogue").status);
+    assertEquals("0 repositories in the catalogue", steps.get("repos.catalogue").summary);
+    assertEquals(0, json(peers.bodiesFor(BRANCHES).getFirst()).path("repositories").size());
   }
 
   @Test

@@ -86,7 +86,7 @@ import java.util.Optional;
  * containers.images      containers     POST /containers/api/gc/images       ← pins.*
  * containers.volumes     containers     POST /containers/api/gc/volumes      ← usage.before, pins.*
  * containers.build-cache containers     POST /containers/api/gc/build-cache  ← usage.before, pins.*
- * repos.catalogue        projects       GET  /projects/api/repositories
+ * repos.catalogue        githost        GET  /githost/api/repository-records
  * branches.sweep         workspaces     POST /workspaces/api/gc/branches     ← repos.catalogue, pins.*
  * tags.sweep             projects       POST /projects/api/gc/tags {pins}    ← pins.*, repos.catalogue
  * claims.idp-clients     deployments    GET  /deployments/api/claims/idp-clients
@@ -100,7 +100,7 @@ import java.util.Optional;
  * not one of them (below).
  *
  * <p><b>{@code pins.workspaces} and {@code pins.projects} ride peers this process already drives.</b>
- * qits-workspaces is the branch sweep's peer and qits-projects the catalogue's, so the two effective
+ * qits-workspaces is the branch sweep's peer and qits-projects the tag sweep's, so the two effective
  * pin reads cost no target url, no oidc client and no new configuration — only a second path on a
  * socket that was already open. That is the whole reason the pattern scales: the service that would
  * do the pulling is, on this platform, usually a service the orchestrator can already authenticate
@@ -110,7 +110,9 @@ import java.util.Optional;
  * catalogue is its keep-set's complement — the iteration set — read here for the same reason the
  * pins are, and handed to qits-workspaces, which owns branch semantics: what a branch's parent is,
  * whether a workspace stands on it, and the single cleanup criterion every UI click already goes
- * through. A failed catalogue read skips the sweep (nothing deletes over a list it could not
+ * through. The catalogue is the githost's repository rows ({@code GET
+ * /githost/api/repository-records}), since the githost owns them (qits-3387); it was qits-projects'
+ * {@code GET /projects/api/repositories} before. A failed catalogue read skips the sweep (nothing deletes over a list it could not
  * read); {@code usage.after} does not wait for it, because deleted refs free no docker disk.
  *
  * <p>{@code usage.before} and {@code usage.after} are the same call twice, and the pair is the
@@ -133,9 +135,9 @@ import java.util.Optional;
  * free text against the definition, never looked up in it.
  *
  * <p><b>{@code tags.sweep} decommissions git tags, on the platform's git host and on its backup
- * twin alike.</b> qits-projects owns the repository catalogue and is the one peer that can reach
- * both addresses, so it is the one asked, the same reasoning that put {@code repos.catalogue} and
- * {@code branches.sweep} on their own owners. It carries every pin this run read — all FIVE, the
+ * twin alike.</b> qits-projects is the one peer that can reach both addresses today, so it is the
+ * one asked; the githost refuses this write until it becomes the writer of repositories
+ * (qits-3388). It carries every pin this run read — all FIVE, the
  * same {@code pins} object {@link #pinsBody} sends — because a tag can be the thing any one of them
  * protects: a sha a deployment still serves, a version a dependency manifest references, or an
  * image a launch would pull. {@code repos.catalogue} is the iteration set, the same role it plays
@@ -260,6 +262,9 @@ public class GcProcess implements TechnicalProcess {
   static final String MIRROR_SWEEP_PATH = "/mirror/api/gc/sweep";
 
   static final String TOGGLES_RETIREMENT_PATH = "/toggles/api/retirement/runs";
+
+  /** The githost's repository rows, the catalogue the branch sweep runs over (qits-3387). */
+  static final String REPOSITORY_RECORDS_PATH = "/githost/api/repository-records";
 
   private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -408,11 +413,11 @@ public class GcProcess implements TechnicalProcess {
         new StepDefinition(
             REPOS_CATALOGUE,
             "Repository catalogue",
-            PeerTarget.PROJECTS,
+            PeerTarget.GITHOST,
             List.of(),
             context ->
                 StepResult.of(
-                    context.peers().get(PeerTarget.PROJECTS, "/projects/api/repositories"),
+                    context.peers().get(PeerTarget.GITHOST, REPOSITORY_RECORDS_PATH),
                     answer -> GcSummaries.repositoryCatalogue(answer.json()))),
         new StepDefinition(
             BRANCHES_SWEEP,

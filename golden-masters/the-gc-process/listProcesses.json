@@ -119,7 +119,7 @@
       {
         "id": "repos.catalogue",
         "name": "Repository catalogue",
-        "target": "projects",
+        "target": "githost",
         "dependsOn": []
       },
       {

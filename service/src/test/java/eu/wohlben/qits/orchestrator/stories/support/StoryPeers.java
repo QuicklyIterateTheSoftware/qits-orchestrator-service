@@ -45,7 +45,7 @@ import java.util.Optional;
  * containers.images            qits-containers               POST /containers/api/gc/images
  * containers.volumes           qits-containers               POST /containers/api/gc/volumes
  * containers.build-cache       qits-containers               POST /containers/api/gc/build-cache
- * repos.catalogue              qits-projects                 GET  /projects/api/repositories
+ * repos.catalogue              qits-githost                  GET  /githost/api/repository-records
  * branches.sweep               qits-workspaces               POST /workspaces/api/gc/branches
  * tags.sweep                   qits-projects                 POST /projects/api/gc/tags
  * claims.idp-clients           qits-platform-deployments     GET  /deployments/api/claims/idp-clients
@@ -137,8 +137,11 @@ public final class StoryPeers {
   /** The image shas a restart or a rollback would pull. */
   public static final String DEPLOYMENTS = "qits-platform-deployments";
 
-  /** The repository catalogue the branch sweep runs over. */
+  /** The project launch pins and the tag sweep. */
   public static final String PROJECTS = "qits-projects";
+
+  /** The repository catalogue the branch sweep runs over, since the githost owns it (qits-3387). */
+  public static final String GITHOST = "qits-githost";
 
   /** Branch semantics, and the merged-branch sweep that owns them. */
   public static final String WORKSPACES = "qits-workspaces";
@@ -161,8 +164,8 @@ public final class StoryPeers {
   /** Every peer, for the negative claims a refusal story makes about all of them at once. */
   public static final List<String> ALL =
       List.of(
-          CONTAINERS, ARTIFACTS, CI, DEPLOYMENTS, PROJECTS, WORKSPACES, MAINTENANCE, IDP, MIRROR,
-          TOGGLES);
+          CONTAINERS, ARTIFACTS, CI, DEPLOYMENTS, PROJECTS, GITHOST, WORKSPACES, MAINTENANCE, IDP,
+          MIRROR, TOGGLES);
 
   // --- the paths, exactly as GcProcess spells them --------------------------------------------
 
@@ -178,7 +181,7 @@ public final class StoryPeers {
   public static final String DAEMON_PATH = "/ci/api/daemon";
   public static final String PLAN_PATH = "/artifacts/api/gc/plan";
   public static final String SWEEP_PATH = "/artifacts/api/gc/sweep";
-  public static final String REPOSITORIES_PATH = "/projects/api/repositories";
+  public static final String REPOSITORIES_PATH = "/githost/api/repository-records";
   public static final String BRANCHES_PATH = "/workspaces/api/gc/branches";
   public static final String TAGS_SWEEP_PATH = "/projects/api/gc/tags";
   public static final String TOKEN_PATH = "/idp/token";
@@ -657,6 +660,9 @@ public final class StoryPeers {
     }
     if (path.startsWith("/projects/")) {
       return PROJECTS;
+    }
+    if (path.startsWith("/githost/")) {
+      return GITHOST;
     }
     if (path.startsWith("/workspaces/")) {
       return WORKSPACES;

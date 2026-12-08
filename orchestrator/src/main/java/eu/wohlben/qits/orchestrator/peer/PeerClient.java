@@ -89,6 +89,9 @@ public class PeerClient {
   @ConfigProperty(name = "qits.orchestrator.targets.projects-url")
   String projectsUrl;
 
+  @ConfigProperty(name = "qits.orchestrator.targets.githost-url")
+  String githostUrl;
+
   @ConfigProperty(name = "qits.orchestrator.targets.workspaces-url")
   String workspacesUrl;
 
@@ -220,6 +223,7 @@ public class PeerClient {
       case PeerTarget.CI -> ciUrl;
       case PeerTarget.DEPLOYMENTS -> deploymentsUrl;
       case PeerTarget.PROJECTS -> projectsUrl;
+      case PeerTarget.GITHOST -> githostUrl;
       case PeerTarget.WORKSPACES -> workspacesUrl;
       case PeerTarget.MAINTENANCE -> maintenanceUrl;
       case PeerTarget.IDP -> idpUrl;

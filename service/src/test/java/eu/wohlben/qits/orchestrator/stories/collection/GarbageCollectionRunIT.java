@@ -50,7 +50,7 @@ import org.junit.jupiter.api.TestMethodOrder;
  * but its own run log, and makes no decision an owner has not published as an API. Everything it
  * does therefore happens on the far side of a socket, and a diagram of what it did is the only
  * complete account of a run there is. {@link StoryPeers} is that far side — one stub answering as
- * qits-containers, qits-artifacts, qits-ci, qits-platform-deployments, qits-projects,
+ * qits-containers, qits-artifacts, qits-ci, qits-platform-deployments, qits-projects, qits-githost,
  * qits-workspaces, qits-platform-maintenance, qits-idp, qits-mirror and qits-toggles, told apart by path
  * prefix — qits-idp twice over, as the service-client sweep and as the issuer of the credential
  * this service presents to each of them.
@@ -583,7 +583,7 @@ public class GarbageCollectionRunIT {
     to(slug, StoryPeers.DEPLOYMENTS, StoryPeers.read(StoryPeers.PINS_PATH));
     to(slug, StoryPeers.CI, StoryPeers.read(StoryPeers.DAEMON_PATH));
     to(slug, StoryPeers.ARTIFACTS, StoryPeers.written(StoryPeers.PLAN_PATH));
-    to(slug, StoryPeers.PROJECTS, StoryPeers.read(StoryPeers.REPOSITORIES_PATH));
+    to(slug, StoryPeers.GITHOST, StoryPeers.read(StoryPeers.REPOSITORIES_PATH));
     to(slug, StoryPeers.WORKSPACES, StoryPeers.written(StoryPeers.BRANCHES_PATH));
     to(slug, StoryPeers.PROJECTS, StoryPeers.written(StoryPeers.TAGS_SWEEP_PATH));
     // The service-client sweep (qits-878): the deployer's claims read, then qits-idp asked to

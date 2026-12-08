@@ -93,6 +93,7 @@ public final class ContractPeers {
     client.ciUrl = url.apply(PeerTarget.CI);
     client.deploymentsUrl = url.apply(PeerTarget.DEPLOYMENTS);
     client.projectsUrl = url.apply(PeerTarget.PROJECTS);
+    client.githostUrl = url.apply(PeerTarget.GITHOST);
     client.workspacesUrl = url.apply(PeerTarget.WORKSPACES);
     client.maintenanceUrl = url.apply(PeerTarget.MAINTENANCE);
     client.idpUrl = url.apply(PeerTarget.IDP);
