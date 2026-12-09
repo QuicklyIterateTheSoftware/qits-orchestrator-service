@@ -62,13 +62,13 @@
         <qits.db-core.version>2026.1107.191249</qits.db-core.version>
         <!-- The v7 id generator, qits-2910. -->
         <qits.id-core.version>2026.1130.221817</qits.id-core.version>
-        <qits.auth-core.version>2026.1129.90331</qits.auth-core.version>
+        <qits.auth-core.version>2026.1208.225022</qits.auth-core.version>
         <qits.arch-rules.version>2026.1130.202517</qits.arch-rules.version>
         <!-- Service-to-service HTTP that says who is calling: QitsHttpClients.wrap turns a raw
              java.net.http.HttpClient into one that opens a CLIENT span and sends traceparent plus
              X-Qits-Caller; the server filter (jandex-discovered off this jar alone) records an
              inbound caller on the server span. Not released yet (qits-1198). -->
-        <qits.http-core.version>2026.1129.90331</qits.http-core.version>
+        <qits.http-core.version>2026.1208.225022</qits.http-core.version>
         <!-- qits-telemetry-core (epic qits-428): the three OTLP/HTTP exporters as CDI beans whose
              header supplier carries the `qits` oidc client's current bearer, so spans, logs and
              metrics reach qits-observability at its edge host. Published by
@@ -86,7 +86,7 @@
              does not serve is a build that only works on a machine with the right ~/.m2. This is
              the pin the siblings carry (qits-projects, qits-workspaces and
              qits-maintenance all sit on it). -->
-        <qits.eventstream.version>2026.1207.83810</qits.eventstream.version>
+        <qits.eventstream.version>2026.1208.232913</qits.eventstream.version>
         <!-- The user-story framework (test scope). This repository's story catalogue is five IT
              classes (api.TokenValidationBootstrapIT plus service/…/stories/**), so a
              `mvn verify -DskipITs=false -Dit.test=<those five>` also regenerates
@@ -120,11 +120,11 @@
         <qits.ci-golden-masters.version>2026.1207.230502</qits.ci-golden-masters.version>
         <qits.maintenance-golden-masters.version>2026.1207.134310</qits.maintenance-golden-masters.version>
         <qits.workspaces-golden-masters.version>2026.1126.230805</qits.workspaces-golden-masters.version>
-        <qits.projects-golden-masters.version>2026.1207.232039</qits.projects-golden-masters.version>
+        <qits.projects-golden-masters.version>2026.1208.165518</qits.projects-golden-masters.version>
         <!-- qits-githost-goservice's, for repos.catalogue (qits-3387): the first version recording
              `declared` on listRepositoryRecords. -->
         <qits.githost-golden-masters.version>2026.1208.101250</qits.githost-golden-masters.version>
-        <qits.idp-golden-masters.version>2026.1202.215958</qits.idp-golden-masters.version>
+        <qits.idp-golden-masters.version>2026.1208.153828</qits.idp-golden-masters.version>
         <!-- qits-mirror's, for mirror.sweep (qits-2253): the first version recording sweepGc. -->
         <qits.mirror-golden-masters.version>2026.1207.72920</qits.mirror-golden-masters.version>
         <!-- qits-toggles', for toggles.retirement (qits-2703): the first version recording
