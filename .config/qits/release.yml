@@ -26,6 +26,8 @@ contracts:
   # with an index in @contracts/<application> by contract-docs.
   database: docs/database/
   pacts:
+    # qits-3258: qits-certificates-client's fetch (contracts/consumer/CertificatesPactTest).
+    qits-certificates-service: { packages: [maven] }
     qits-containers-service: { packages: [maven] }
     qits-artifacts-service: { packages: [maven] }
     qits-deployments-service: { packages: [maven] }
