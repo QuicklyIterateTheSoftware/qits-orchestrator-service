@@ -114,7 +114,7 @@
              process/gc/GcContract. One pin per peer GcProcess calls; each moves like every internal
              pin. The pact-jvm version comes with qits-pact-consumer. -->
         <qits.pact-consumer.version>2026.1205.2328</qits.pact-consumer.version>
-        <qits.containers-golden-masters.version>2026.1114.40637</qits.containers-golden-masters.version>
+        <qits.containers-golden-masters.version>2026.1210.152914</qits.containers-golden-masters.version>
         <qits.artifacts-goservice-golden-masters.version>2026.1210.113845</qits.artifacts-goservice-golden-masters.version>
         <qits.deployments-golden-masters.version>2026.1210.102255</qits.deployments-golden-masters.version>
         <qits.ci-golden-masters.version>2026.1210.142431</qits.ci-golden-masters.version>
