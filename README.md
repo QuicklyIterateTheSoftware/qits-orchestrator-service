@@ -381,7 +381,7 @@ left a 13.7 GB bootstrap builder untouched every night — it was smaller than t
 shared keep-storage never reached it. qits-containers falls back to `keepStorageBytes` when
 `builderKeepStorageBytes` is absent.
 
-**Every peer at its edge host** (qits-1423, feature qits-1406): `https://<label>.qits.<domain>`,
+**Every peer at its own host** (qits-1423, feature qits-1406): `https://<label>.qits.<domain>`,
 the label being the peer's `host:` in its own `.config/qits/deployments.yml` (`registry` for
 qits-artifacts) or else its name without `qits-`. No environment label, no `<env>-qits-<app>:8080`
 wire alias, no path — each step spells its peer's full path. `QITS_DOMAIN` has no default, so a
@@ -395,7 +395,7 @@ client).
 `.config/qits/deployments.yml` declares `resources: idp:client`, so qits-deployments provisions
 this application's own qits-idp service client and injects `QITS_RESOURCE_IDP_URL`,
 `QITS_RESOURCE_IDP_CLIENT_ID` and `QITS_RESOURCE_IDP_CLIENT_SECRET` (the shipped defaults are
-qits-idp's edge host `https://idp.qits.<domain>/idp` and `dev-qits-orchestrator`). No configuration entry names any of
+qits-idp's host `https://idp.qits.<domain>/idp` and `dev-qits-orchestrator`). No configuration entry names any of
 the three, and the old `QUARKUS_OIDC_CLIENT_ARTIFACTS_*` fallback is gone. A token is cut for the
 PLATFORM rather than for one receiver — qits-idp puts `qits-platform` on every token it mints and
 every peer accepts it — so one client and one audience serve all eleven peers, and what this service
@@ -419,14 +419,13 @@ the datasource, which Quarkus opens and migrates at boot regardless.
 
 ## Direct ingress (qits-3260)
 
-`orchestrator.qits.<domain>` is served by the private edge today. With `qits-ingress-core` the service
-takes its callers itself, so the edge can leave. Two switches, one release each:
+The service serves `orchestrator.qits.<domain>` itself, with `qits-ingress-core`. No edge sits in front of
+it. `deployments.yml` sets two keys:
 
 | `deployments.yml` | What happens |
 | --- | --- |
-| no `tls` key | Plain HTTP on 8080 behind the edge, no gate. |
-| `tls: wildcard` (now) | The deployer hands over the platform certificate. At run time the library turns on TLS on 443 (`certificate_reload: restart`), the gate on 8080 and 443, CORS, 421 for a TLS request to another name, and a 5 s shutdown delay. The edge still owns the name and proxies to 8080 with a bearer, which the gate accepts. |
-| `tls: wildcard` and `ingress: direct` | The cutover: qits-dns points the name at the service. Nothing changes inside it. |
+| `tls: wildcard` | The deployer hands over the platform certificate from qits-certificates. At run time the library turns on TLS on 443 (`certificate_reload: restart`), the gate on 8080 and 443, CORS, 421 for a TLS request to another name, and a 5 s shutdown delay. |
+| `ingress: direct` | qits-dns points the name at the service. This is the only mode. |
 
 **The gate** accepts a `qits-platform` JWT, a `qits_tok_` (as a bearer or a Basic password,
 introspected at idp with this service's own idp client), `Basic oauth2:<JWT>` and a Basic client id
@@ -436,7 +435,7 @@ before. Without a credential only `/orchestrator/q/health/*` answers, and the pa
 caller holds a `qits:system` JWT.
 
 **No anonymous path; session paths for swagger-ui.** `/orchestrator/q/swagger-ui` and
-`/orchestrator/q/openapi` open with the `qits-session` cookie alone, as the edge let them. The API
+`/orchestrator/q/openapi` open with the `qits-session` cookie alone. The API
 needs a bearer. Nothing on the platform calls this service server-side; its callers are people.
 
 **What the native image resolves.** A native image reads `application.properties` (and

@@ -167,10 +167,10 @@ unbounded column would let one peer's verbosity decide this service's disk.
 ## Telemetry
 
 `quarkus-opentelemetry` instruments the process; `qits-telemetry-core` (epic qits-428) ships the
-three CDI exporters that export it, THROUGH THE EDGE — OTLP/HTTP builders whose header supplier
-attaches the `qits` oidc client's current bearer on every export, since the edge refuses an
-anonymous POST. `qits.observability.url` and `quarkus.otel.exporter.otlp.endpoint`/`.protocol` are
-gone: the receiver's address is now the module's own default edge host, overridable with
+three CDI exporters that export it to qits-observability's own host — OTLP/HTTP builders whose
+header supplier attaches the `qits` oidc client's current bearer on every export, since its gate
+refuses an anonymous POST. `qits.observability.url` and `quarkus.otel.exporter.otlp.endpoint`/`.protocol` are
+gone: the receiver's address is now the module's own default host, overridable with
 `qits.telemetry.endpoint`, and read only when the SDK builds the exporters. The SDK is dark in
 `%dev`/`%test`, the same policy as the event bus, so neither profile needs `QITS_DOMAIN` or the oidc
 client for telemetry.
