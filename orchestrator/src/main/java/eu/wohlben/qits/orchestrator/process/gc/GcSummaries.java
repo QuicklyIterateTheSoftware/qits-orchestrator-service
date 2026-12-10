@@ -280,15 +280,51 @@ final class GcSummaries {
         + " kept";
   }
 
-  /** {@code 4 volumes removed, 9 kept} — no bytes, because the peer reports none. */
+  /**
+   * {@code 4 volumes removed (anonymous 4), 125 kept (too-young 3, unmanaged 120, live-row 2) of 129
+   * examined} — no bytes, because the peer reports none.
+   *
+   * <p><b>The counts are the peer's own</b> (qits-3713): qits-containers answers {@code
+   * removedByReason}, {@code keptByReason} and {@code examined} beside its lists (qits-3711), and a
+   * line that only counted the lists could not say why 120 volumes were left standing. A
+   * qits-containers older than that answers the lists alone, and then the line is their lengths,
+   * {@code 4 volumes removed, 9 kept}, exactly as before.
+   */
   static String volumes(JsonNode body) {
     if (body == null) {
       return "no volume figures in the answer";
     }
-    return body.path("removed").size()
-        + " volumes removed, "
-        + body.path("kept").size()
-        + " kept";
+    JsonNode examined = body.path("examined");
+    return counted(body.path("removedByReason"), body.path("removed"))
+        + " volumes removed"
+        + reasons(body.path("removedByReason"))
+        + ", "
+        + counted(body.path("keptByReason"), body.path("kept"))
+        + " kept"
+        + reasons(body.path("keptByReason"))
+        + (examined.isNumber() ? " of " + examined.asLong() + " examined" : "");
+  }
+
+  /** The sum of a by-reason count when the peer sent one, the list's length when it did not. */
+  private static long counted(JsonNode byReason, JsonNode list) {
+    if (!byReason.isObject()) {
+      return list.size();
+    }
+    long total = 0;
+    for (JsonNode count : byReason) {
+      total += count.asLong();
+    }
+    return total;
+  }
+
+  /** {@code  (too-young 3, unmanaged 120)} in the peer's order, or nothing for no reasons. */
+  private static String reasons(JsonNode byReason) {
+    if (!byReason.isObject() || byReason.isEmpty()) {
+      return "";
+    }
+    List<String> parts = new ArrayList<>();
+    byReason.properties().forEach(e -> parts.add(e.getKey() + " " + e.getValue().asLong()));
+    return " (" + String.join(", ", parts) + ")";
   }
 
   /** {@code host 12.6 GB reclaimed, 2 builders 3.1 GB reclaimed} */

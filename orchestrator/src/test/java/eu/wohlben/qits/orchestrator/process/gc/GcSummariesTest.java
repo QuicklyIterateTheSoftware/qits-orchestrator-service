@@ -377,6 +377,49 @@ class GcSummariesTest {
   }
 
   @Test
+  void theVolumeCollectionCountsByThePeersOwnReasonsOutOfWhatItExamined() {
+    // qits-3711/qits-3713: the lists alone said "125 kept" and nothing about why.
+    assertEquals(
+        "4 volumes removed (anonymous 4), 125 kept (too-young 3, unmanaged 120, live-row 2)"
+            + " of 129 examined",
+        GcSummaries.volumes(
+            json(
+                """
+                {"dryRun":false,"examined":129,
+                 "removedByReason":{"anonymous":4},
+                 "keptByReason":{"too-young":3,"unmanaged":120,"live-row":2},
+                 "removed":[{"name":"a","reason":"anonymous"}],
+                 "kept":[],"failed":[]}
+                """)));
+  }
+
+  @Test
+  void aVolumeCollectionWithNothingToCountByReasonSaysSoWithoutParentheses() {
+    assertEquals(
+        "0 volumes removed, 2 kept (unmanaged 2) of 2 examined",
+        GcSummaries.volumes(
+            json(
+                """
+                {"examined":2,"removedByReason":{},"keptByReason":{"unmanaged":2},
+                 "removed":[],"kept":[{"name":"x"},{"name":"y"}]}
+                """)));
+  }
+
+  @Test
+  void anOlderContainersAnswerWithOnlyTheListsIsCountedByTheirLengths() {
+    assertEquals(
+        "2 volumes removed, 1 kept",
+        GcSummaries.volumes(
+            json(
+                """
+                {"dryRun":false,"removed":[{"name":"a"},{"name":"b"}],"kept":[{"name":"c"}],
+                 "failed":[]}
+                """)));
+    assertEquals("0 volumes removed, 0 kept", GcSummaries.volumes(json("{\"message\":\"x\"}")));
+    assertEquals("no volume figures in the answer", GcSummaries.volumes(null));
+  }
+
+  @Test
   void theMirrorImagePinsAreCountedAndNothingMore() {
     assertEquals(
         "2 image pins — what qits-mirror keeps its mirrored tags by",
