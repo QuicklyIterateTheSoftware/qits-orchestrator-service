@@ -146,7 +146,8 @@ final class GcContract {
           row(PeerTarget.CONTAINERS, GcProcess.CONTAINERS_IMAGES, RECLAIMABLE_HOST, "collectImages",
               GcContract::deploymentPinsFromKeep, "removed[]", "bytesReclaimed", "kept[]"),
           row(PeerTarget.CONTAINERS, GcProcess.CONTAINERS_VOLUMES, RECLAIMABLE_HOST,
-              "collectVolumes", NOTHING, "removed[]", "kept[]"),
+              "collectVolumes", NOTHING, "removed[]", "kept[]", "examined", "removedByReason",
+              "keptByReason"),
           row(PeerTarget.CONTAINERS, GcProcess.CONTAINERS_BUILD_CACHE, RECLAIMABLE_HOST,
               "pruneBuildCache", NOTHING, "host.reclaimedBytes", "builders[].reclaimedBytes"),
           // qits-artifacts-goservice
