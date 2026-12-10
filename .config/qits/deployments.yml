@@ -13,14 +13,11 @@
 application: qits-orchestrator
 
 # One route for this application's machine surface: the API at /orchestrator/api and the document at
-# /orchestrator/q. The edge path-routes every application's route prefix on EVERY host, so this one
-# line keeps both reachable wherever a reader is. The client itself is no longer under it — it is
-# served at / on this application's own host.
+# /orchestrator/q, both on this application's own host. The client itself is not under it — it is
+# served at / on that host.
 routes: /orchestrator
 
-# WHERE THIS APPLICATION HANGS IN THE SIDEBAR. `system` is the global group — what this service
-# shows is the platform's own housekeeping rather than one project's work — and 3 is the position
-# inside it, after Mirror:2.
+# No sidebar draws navigation entries any more: the navigation left @qits/ui-components (qits-3261).
 #
 # The host is not spelled because the derived one is already right: the application name minus its
 # `qits-` prefix is `orchestrator`, which is the label this service is served on.
@@ -86,8 +83,7 @@ health_path: /orchestrator/q/health/ready
 memory: 512m
 
 # Where the browsable API document lives: swagger-ui under this service's non-application
-# root, which sits under the primary route above. The shell's Api Docs viewer reads it off
-# /main-navigation and frames it for this repository.
+# root, which sits under the primary route above.
 api-docs: /orchestrator/q/swagger-ui
 
 # Direct ingress, release A (qits-3260): the deployer hands the service the platform certificate
@@ -97,7 +93,6 @@ api-docs: /orchestrator/q/swagger-ui
 tls: wildcard
 # DIRECT (qits-3289): callers reach this service directly, at its own address on the private
 # network, through the WireGuard gateway or from the overlay. The edges no longer serve the name.
-# Back to the edge: remove this line and release.
 ingress: direct
 # certificate_reload: memory (qits-3258): the service starts from the deployer's files, then
 # qits-certificates-client fetches each new certificate from qits-certificates and serves it from the
