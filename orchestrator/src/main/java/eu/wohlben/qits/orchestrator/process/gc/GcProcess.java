@@ -99,6 +99,13 @@ import java.util.Optional;
  * <p>{@code pins.*} in the table is the five {@link #PIN_SOURCES}; {@code pins.mirror-images} is
  * not one of them (below).
  *
+ * <p><b>{@code artifacts.sweep} is FAILED on a 200 that reports a problem</b> (ticket qits-3560):
+ * {@code aborted} set, a type's {@code error} set, or any {@code warnings} — a broken item that
+ * qits-artifacts repaired instead of refusing. The run is then FAILED and the executor's WARN names
+ * it, so a collector that refuses or repairs every night is never a green run. A dry rehearsal
+ * fails {@code artifacts.plan} on the plan's {@code warnings} the same way; a real run does not,
+ * because a FAILED plan would skip the sweep that does the repair.
+ *
  * <p><b>{@code pins.workspaces} and {@code pins.projects} ride peers this process already drives.</b>
  * qits-workspaces is the branch sweep's peer and qits-projects the tag sweep's, so the two effective
  * pin reads cost no target url, no oidc client and no new configuration — only a second path on a
@@ -343,12 +350,18 @@ public class GcProcess implements TechnicalProcess {
             "Plan the registry collection",
             PeerTarget.ARTIFACTS,
             PIN_SOURCES,
+            // A dry rehearsal fails on the plan's warnings, as the sweep it stands in for would. A
+            // real run does not: failing here would skip the sweep, and the sweep is what repairs.
             context ->
-                StepResult.of(
+                StepResult.ofReport(
                     context
                         .peers()
                         .post(PeerTarget.ARTIFACTS, "/artifacts/api/gc/plan", pinsBody(context)),
-                    answer -> GcSummaries.artifactsPlan(answer.json()))),
+                    answer -> GcSummaries.artifactsPlan(answer.json()),
+                    answer ->
+                        context.dryRun()
+                            ? GcSummaries.artifactsPlanProblems(answer.json())
+                            : null)),
         new StepDefinition(
             ARTIFACTS_SWEEP,
             "Sweep the registry",
@@ -362,12 +375,13 @@ public class GcProcess implements TechnicalProcess {
             context ->
                 context.dryRun()
                     ? StepResult.skipped("dry run")
-                    : StepResult.of(
+                    : StepResult.ofReport(
                         context
                             .peers()
                             .post(
                                 PeerTarget.ARTIFACTS, "/artifacts/api/gc/sweep", pinsBody(context)),
-                        answer -> GcSummaries.artifactsSweep(answer.json()))),
+                        answer -> GcSummaries.artifactsSweep(answer.json()),
+                        answer -> GcSummaries.artifactsSweepProblems(answer.json()))),
         new StepDefinition(
             CONTAINERS_IMAGES,
             "Collect host images",

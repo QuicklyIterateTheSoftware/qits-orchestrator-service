@@ -1,6 +1,7 @@
 package eu.wohlben.qits.orchestrator.process.gc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -201,6 +202,82 @@ class GcSummariesTest {
     assertEquals(
         "aborted: pins.deployments unread",
         GcSummaries.artifactsSweep(json("{\"dryRun\":false,\"aborted\":\"pins.deployments unread\"}")));
+  }
+
+  @Test
+  void aSweepThatRefusedATypeOrRepairedABrokenItemNamesThemAndReportsAProblem() {
+    JsonNode body =
+        json(
+            """
+            {"dryRun":false,"aborted":null,
+             "types":[{"type":"ci-screenshots","error":"IllegalStateException: stub"},
+                      {"type":"maven-packages","error":null},{"type":"npm-packages"}],
+             "sweep":{"blobsUnlinked":3,"bytesReclaimed":3000},
+             "warnings":[{"type":"maven-packages","repository":"maven","identity":"g:a:1",
+                          "problem":"its pom could not be read (gone)","action":"kept"},
+                         {"type":"oci-images","repository":"qits","identity":"app@sha256:1",
+                          "problem":"the manifest cannot be read","action":"removed"}]}
+            """);
+    String problems =
+        "1 type refused (ci-screenshots); 2 warnings: maven-packages g:a:1, oci-images app@sha256:1";
+    assertEquals(problems, GcSummaries.artifactsSweepProblems(body));
+    assertEquals("3 blobs unlinked, 3.0 kB reclaimed; " + problems, GcSummaries.artifactsSweep(body));
+  }
+
+  @Test
+  void anAbortedSweepIsAProblemNamedByItsAbortAlone() {
+    assertEquals(
+        "aborted: pins.deployments unread",
+        GcSummaries.artifactsSweepProblems(
+            json(
+                """
+                {"aborted":"pins.deployments unread",
+                 "types":[{"type":"docs","error":"pins.deployments unread"}]}
+                """)));
+  }
+
+  @Test
+  void aCleanSweepWithOrWithoutAWarningsFieldReportsNoProblem() {
+    // The Java service and older Go ones send no "warnings"; the Go one omits it when empty.
+    assertNull(
+        GcSummaries.artifactsSweepProblems(
+            json(
+                """
+                {"aborted":null,"types":[{"type":"docs","error":null}],
+                 "sweep":{"blobsUnlinked":0,"bytesReclaimed":0}}
+                """)));
+    assertNull(GcSummaries.artifactsSweepProblems(json("{\"aborted\":null,\"warnings\":[]}")));
+    assertNull(GcSummaries.artifactsSweepProblems(null));
+  }
+
+  @Test
+  void thePlanNamesItsWarningsAndOnlyThemAreItsProblem() {
+    JsonNode body =
+        json(
+            """
+            {"summary":{"executable":true,"identitiesCondemned":2,"reclaimable":"1.0 kB"},
+             "types":[{"type":"docs","error":"refused"}],
+             "warnings":[{"type":"go-modules","identity":"m@v1.0.0"}]}
+            """);
+    assertEquals(
+        "2 identities, 1.0 kB reclaimable, executable=true; 1 warning: go-modules m@v1.0.0",
+        GcSummaries.artifactsPlan(body));
+    assertEquals("1 warning: go-modules m@v1.0.0", GcSummaries.artifactsPlanProblems(body));
+    assertNull(
+        GcSummaries.artifactsPlanProblems(
+            json("{\"summary\":{\"executable\":true},\"types\":[{\"error\":\"x\"}]}")));
+  }
+
+  @Test
+  void manyWarningsAreCountedAndTheFirstFiveNamed() {
+    StringBuilder warnings = new StringBuilder();
+    for (int i = 1; i <= 7; i++) {
+      warnings.append(i == 1 ? "" : ",").append("{\"type\":\"npm-packages\",\"identity\":\"p@").append(i).append("\"}");
+    }
+    assertEquals(
+        "7 warnings: npm-packages p@1, npm-packages p@2, npm-packages p@3, npm-packages p@4,"
+            + " npm-packages p@5, …",
+        GcSummaries.artifactsPlanProblems(json("{\"warnings\":[" + warnings + "]}")));
   }
 
   @Test

@@ -1374,4 +1374,108 @@ class GcProcessTest {
     assertEquals(RunStatus.SKIPPED.name(), steps.get("artifacts.sweep").status);
     assertEquals("skipped: artifacts.plan failed", steps.get("artifacts.sweep").error);
   }
+
+  // --- an artifacts answer that reports its own failure (qits-3560) -------------------------------
+
+  private static final String CLEAN_SWEEP_FIGURES =
+      "\"sweep\":{\"blobsUnlinked\":91,\"bytesReclaimed\":17800000000}";
+
+  /** Runs a real gc pass with this sweep answer and returns the closed run. */
+  private UUID runWithSweepAnswer(String body) {
+    peers.answer(SWEEP, FakePeers.Scripted.ok(body));
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    awaitClosed(id);
+    return id;
+  }
+
+  @Test
+  void anArtifactsSweepThatAbortedIsAFailedStepAndAFailedRun() {
+    UUID id =
+        runWithSweepAnswer(
+            "{\"aborted\":\"the run was aborted before anything was deleted: pins unread\","
+                + "\"types\":[{\"type\":\"docs\",\"error\":\"the run was aborted\"}],"
+                + "\"sweep\":{\"blobsUnlinked\":0,\"bytesReclaimed\":0}}");
+    nextPoll();
+    assertEquals(RunStatus.FAILED.name(), runs.run(id).orElseThrow().status);
+    OpStep sweep = step(id, "artifacts.sweep");
+    assertEquals(RunStatus.FAILED.name(), sweep.status);
+    assertTrue(
+        sweep.error.endsWith(
+            SWEEP
+                + " answered 200 and reported: aborted: the run was aborted before anything was"
+                + " deleted: pins unread"),
+        sweep.error);
+  }
+
+  @Test
+  void anArtifactsSweepWithATypeThatRefusedIsAFailedStep() {
+    UUID id =
+        runWithSweepAnswer(
+            "{\"aborted\":null,\"types\":[{\"type\":\"docs\",\"error\":null},"
+                + "{\"type\":\"ci-screenshots\",\"error\":\"IllegalStateException: stub\"}],"
+                + CLEAN_SWEEP_FIGURES
+                + "}");
+    OpStep sweep = step(id, "artifacts.sweep");
+    assertEquals(RunStatus.FAILED.name(), sweep.status);
+    assertTrue(sweep.error.endsWith("and reported: 1 type refused (ci-screenshots)"), sweep.error);
+    assertEquals(
+        "91 blobs unlinked, 17.8 GB reclaimed; 1 type refused (ci-screenshots)", sweep.summary);
+  }
+
+  @Test
+  void anArtifactsSweepThatRepairedABrokenItemIsAFailedStep() {
+    UUID id =
+        runWithSweepAnswer(
+            "{\"aborted\":null,\"types\":[{\"type\":\"maven-packages\",\"error\":null}],"
+                + CLEAN_SWEEP_FIGURES
+                + ",\"warnings\":[{\"type\":\"maven-packages\",\"repository\":\"maven\","
+                + "\"identity\":\"g:a:1\",\"problem\":\"its pom could not be read\","
+                + "\"action\":\"kept\"}]}");
+    nextPoll();
+    assertEquals(RunStatus.FAILED.name(), runs.run(id).orElseThrow().status);
+    OpStep sweep = step(id, "artifacts.sweep");
+    assertEquals(RunStatus.FAILED.name(), sweep.status);
+    assertTrue(sweep.error.endsWith("and reported: 1 warning: maven-packages g:a:1"), sweep.error);
+  }
+
+  @Test
+  void anArtifactsSweepWithNoTypeErrorAndNoWarningsSucceeds() {
+    UUID id =
+        runWithSweepAnswer(
+            "{\"aborted\":null,\"types\":[{\"type\":\"docs\",\"error\":null}],"
+                + CLEAN_SWEEP_FIGURES
+                + ",\"warnings\":[]}");
+    OpStep sweep = step(id, "artifacts.sweep");
+    assertEquals(RunStatus.SUCCEEDED.name(), sweep.status);
+    assertEquals("91 blobs unlinked, 17.8 GB reclaimed", sweep.summary);
+  }
+
+  private static final String PLAN_WITH_A_WARNING =
+      "{\"summary\":{\"executable\":true,\"identitiesCondemned\":128,"
+          + "\"reclaimable\":\"19.3 GB\"},"
+          + "\"warnings\":[{\"type\":\"go-modules\",\"identity\":\"m@v1.0.0\"}]}";
+
+  @Test
+  void aDryRehearsalFailsThePlanOnItsWarnings() {
+    peers.answer(PLAN, FakePeers.Scripted.ok(PLAN_WITH_A_WARNING));
+    UUID id = executor.start("gc", RunTrigger.MANUAL, true);
+    awaitClosed(id);
+    OpStep plan = step(id, "artifacts.plan");
+    assertEquals(RunStatus.FAILED.name(), plan.status);
+    assertTrue(plan.error.endsWith("and reported: 1 warning: go-modules m@v1.0.0"), plan.error);
+    assertEquals(0, peers.callsTo(SWEEP));
+  }
+
+  @Test
+  void aRealRunDoesNotFailThePlanOnItsWarningsSoTheSweepStillRepairs() {
+    peers.answer(PLAN, FakePeers.Scripted.ok(PLAN_WITH_A_WARNING));
+    UUID id = executor.start("gc", RunTrigger.MANUAL, false);
+    awaitClosed(id);
+    OpStep plan = step(id, "artifacts.plan");
+    assertEquals(RunStatus.SUCCEEDED.name(), plan.status);
+    assertEquals(
+        "128 identities, 19.3 GB reclaimable, executable=true; 1 warning: go-modules m@v1.0.0",
+        plan.summary);
+    assertEquals(1, peers.callsTo(SWEEP));
+  }
 }

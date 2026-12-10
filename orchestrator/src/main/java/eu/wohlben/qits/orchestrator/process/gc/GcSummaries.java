@@ -150,17 +150,30 @@ final class GcSummaries {
         + " would pull today";
   }
 
-  /** {@code 128 identities, 19.3 GB reclaimable, executable=true} — the artifacts plan answer. */
+  /**
+   * {@code 128 identities, 19.3 GB reclaimable, executable=true} — the artifacts plan answer, with
+   * {@code ; 1 warning: maven-packages g:a:1} when the plan works around a broken item.
+   */
   static String artifactsPlan(JsonNode body) {
     JsonNode summary = body == null ? null : body.get("summary");
     if (summary == null) {
       return "no plan summary in the answer";
     }
+    String warnings = artifactsWarnings(body);
     return summary.path("identitiesCondemned").asInt()
         + " identities, "
         + text(summary, "reclaimable", bytes(summary.path("reclaimableBytes").asLong()))
         + " reclaimable, executable="
-        + summary.path("executable").asBoolean();
+        + summary.path("executable").asBoolean()
+        + (warnings == null ? "" : "; " + warnings);
+  }
+
+  /**
+   * What a dry rehearsal fails on: the plan's {@code warnings}, or null when it has none. An answer
+   * with no {@code warnings} field (the Java service, an older Go one) has none.
+   */
+  static String artifactsPlanProblems(JsonNode body) {
+    return artifactsWarnings(body);
   }
 
   /**
@@ -187,10 +200,71 @@ final class GcSummaries {
     if (sweep == null) {
       return "no sweep outcome in the answer";
     }
+    String problems = artifactsSweepProblems(body);
     return sweep.path("blobsUnlinked").asInt()
         + " blobs unlinked, "
         + bytes(sweep.path("bytesReclaimed").asLong())
-        + " reclaimed";
+        + " reclaimed"
+        + (problems == null ? "" : "; " + problems);
+  }
+
+  /**
+   * What fails the sweep step though it answered 200 (ticket qits-3560), or null: {@code aborted}
+   * set, a type whose {@code types[].error} is set ({@code 1 type refused (maven-packages)}), or any
+   * {@code warnings} ({@code 2 warnings: maven-packages g:a:1, oci-images app@sha256:…}). An aborted
+   * run is named by its abort alone: every type then carries the same sentence. Every field may be
+   * missing: the Java service and older Go ones send no {@code warnings}.
+   */
+  static String artifactsSweepProblems(JsonNode body) {
+    if (body == null) {
+      return null;
+    }
+    String aborted = text(body, "aborted", "");
+    if (!aborted.isBlank()) {
+      return "aborted: " + aborted;
+    }
+    List<String> problems = new ArrayList<>();
+    List<String> refused = new ArrayList<>();
+    for (JsonNode type : body.path("types")) {
+      if (!text(type, "error", "").isBlank()) {
+        refused.add(type.path("type").asText("?"));
+      }
+    }
+    if (!refused.isEmpty()) {
+      problems.add(
+          refused.size()
+              + (refused.size() == 1 ? " type refused (" : " types refused (")
+              + String.join(", ", refused)
+              + ")");
+    }
+    String warnings = artifactsWarnings(body);
+    if (warnings != null) {
+      problems.add(warnings);
+    }
+    return problems.isEmpty() ? null : String.join("; ", problems);
+  }
+
+  /**
+   * {@code 2 warnings: maven-packages g:a:1, oci-images app@sha256:…} — the broken items
+   * qits-artifacts repaired or worked around, at most {@value #NAMED_CLIENTS} named; null when there
+   * are none. What was wrong and what was done is in the stored answer beside the line.
+   */
+  private static String artifactsWarnings(JsonNode body) {
+    JsonNode warnings = body == null ? null : body.get("warnings");
+    if (warnings == null || !warnings.isArray() || warnings.isEmpty()) {
+      return null;
+    }
+    List<String> named = new ArrayList<>();
+    for (JsonNode warning : warnings) {
+      if (named.size() == NAMED_CLIENTS) {
+        named.add("…");
+        break;
+      }
+      named.add(warning.path("type").asText("?") + " " + warning.path("identity").asText("?"));
+    }
+    return warnings.size()
+        + (warnings.size() == 1 ? " warning: " : " warnings: ")
+        + String.join(", ", named);
   }
 
   /** {@code 12 images removed, 9.4 GB reclaimed, 61 kept} */
