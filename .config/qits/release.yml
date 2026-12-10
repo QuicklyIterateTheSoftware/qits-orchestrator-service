@@ -29,7 +29,7 @@ contracts:
     # qits-3258: qits-certificates-client's fetch (contracts/consumer/CertificatesPactTest).
     qits-certificates-service: { packages: [maven] }
     qits-containers-service: { packages: [maven] }
-    qits-artifacts-service: { packages: [maven] }
+    qits-artifacts-goservice: { packages: [maven] }
     qits-deployments-service: { packages: [maven] }
     qits-ci-service: { packages: [maven] }
     qits-maintenance-service: { packages: [maven] }

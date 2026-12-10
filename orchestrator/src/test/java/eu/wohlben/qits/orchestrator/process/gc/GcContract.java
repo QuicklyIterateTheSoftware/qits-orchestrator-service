@@ -104,7 +104,7 @@ final class GcContract {
 
   static final GoldenMasters CONTAINERS =
       GoldenMasters.of("qits-containers-service", "qits-containers");
-  static final GoldenMasters ARTIFACTS = GoldenMasters.of("qits-artifacts-service", "qits-artifacts");
+  static final GoldenMasters ARTIFACTS = GoldenMasters.of("qits-artifacts-goservice", "qits-artifacts");
   static final GoldenMasters DEPLOYMENTS =
       GoldenMasters.of("qits-deployments-service", "qits-deployments");
   static final GoldenMasters CI = GoldenMasters.of("qits-ci-service", "qits-ci");
@@ -149,7 +149,7 @@ final class GcContract {
               "collectVolumes", NOTHING, "removed[]", "kept[]"),
           row(PeerTarget.CONTAINERS, GcProcess.CONTAINERS_BUILD_CACHE, RECLAIMABLE_HOST,
               "pruneBuildCache", NOTHING, "host.reclaimedBytes", "builders[].reclaimedBytes"),
-          // qits-artifacts-service
+          // qits-artifacts-goservice
           row(PeerTarget.ARTIFACTS, GcProcess.ARTIFACTS_USAGE_BEFORE, "a registry store with content",
               "getStoreSummary", NOTHING,
               "diskTotalBytes", "ociUnionBytes", "docsBytes", "sbomBytes"),
@@ -447,7 +447,7 @@ final class GcContract {
    * answer unbound — so the row binds the request and the status alone.
    *
    * <p><b>Pending while the state is not in the pinned golden masters.</b> qits-artifacts recorded
-   * this operation after the version {@code qits.artifacts-golden-masters.version} pins, so
+   * this operation after the version {@code qits.artifacts-goservice-golden-masters.version} pins, so
    * {@link ConsumerPact#recorded()} leaves them out of the pact file and {@code GcConsumerPactTest}
    * reports each one skipped with what it needs. The pin bump that brings them in is what turns them
    * on: from then the committed pact file fails its comparison until it is rewritten with {@code
