@@ -11,8 +11,8 @@ import java.util.function.UnaryOperator;
 /**
  * <b>The one compare-or-rewrite switch every golden file in this module goes through</b> — the
  * provider golden masters under {@code golden-masters/} and {@code docs/openapi.yml}. A copy of
- * qits-stt-service's, itself a copy of qits-edge-service's, of qits-maintenance-service's and,
- * before them, qits-projects-service's.
+ * qits-stt-service's, itself a copy of qits-maintenance-service's and, before it,
+ * qits-projects-service's.
  *
  * <p>By default a test <em>compares</em>: the file it would write is checked against the committed
  * one and a difference fails with a unified diff. It rewrites only when asked, with {@code
