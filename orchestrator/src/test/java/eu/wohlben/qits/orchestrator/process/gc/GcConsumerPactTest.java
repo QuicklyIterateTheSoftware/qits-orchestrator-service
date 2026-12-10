@@ -92,7 +92,7 @@ class GcConsumerPactTest {
       Assumptions.abort(GcContract.pact(row.target()).needs(row.interaction()));
     }
     StepResult whole = GcContract.againstRecording(row);
-    assertEquals(RunStatus.SUCCEEDED, whole.status(), String.valueOf(whole.error()));
+    assertEquals(GcContract.expected(row), whole.status(), String.valueOf(whole.error()));
     assertEquals(
         whole.summary(),
         GcContract.againstConsumed(row).summary(),
@@ -103,7 +103,7 @@ class GcConsumerPactTest {
             (url, recorded) -> {
               StepResult actual =
                   GcContract.run(row, ContractPeers.against(url, GcContract.bearer(row)));
-              assertEquals(RunStatus.SUCCEEDED, actual.status(), String.valueOf(actual.error()));
+              assertEquals(GcContract.expected(row), actual.status(), String.valueOf(actual.error()));
               assertNotNull(actual.summary(), "the step reads the pact's answer");
             });
   }

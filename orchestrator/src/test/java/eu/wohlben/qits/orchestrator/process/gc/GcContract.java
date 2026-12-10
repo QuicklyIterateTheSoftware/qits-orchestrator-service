@@ -13,6 +13,7 @@ import eu.wohlben.qits.orchestrator.peer.PeerTarget;
 import eu.wohlben.qits.orchestrator.process.RunContext;
 import eu.wohlben.qits.orchestrator.process.StepDefinition;
 import eu.wohlben.qits.orchestrator.process.StepResult;
+import eu.wohlben.qits.orchestrator.run.RunStatus;
 import eu.wohlben.qits.pact.consumer.ConsumerPact;
 import eu.wohlben.qits.pact.consumer.GoldenInteraction;
 import eu.wohlben.qits.pact.consumer.GoldenMasters;
@@ -85,6 +86,20 @@ final class GcContract {
    */
   record Row(String target, String stepId, GoldenInteraction interaction, Arrange arrange) {}
 
+  /** The state in which the artifacts sweep answers 200 with {@code aborted} set. */
+  static final String ABORTED_SWEEP = "a registry handed a pin it cannot file";
+
+  /**
+   * The status the step ends in for a row: FAILED for a 200 that reports its own failure (ticket
+   * qits-3560), SUCCEEDED for every other row.
+   */
+  static RunStatus expected(Row row) {
+    return row.stepId().equals(GcProcess.ARTIFACTS_SWEEP)
+            && row.interaction().state().equals(ABORTED_SWEEP)
+        ? RunStatus.FAILED
+        : RunStatus.SUCCEEDED;
+  }
+
   // --- the peers ---------------------------------------------------------------------------------
 
   static final GoldenMasters CONTAINERS =
@@ -145,9 +160,10 @@ final class GcContract {
           row(PeerTarget.ARTIFACTS, GcProcess.ARTIFACTS_SWEEP, UNPINNED_REGISTRY, "sweepGc",
               GcContract::pinsFromBody, "sweep.blobsUnlinked", "sweep.bytesReclaimed"),
           // The fail-closed abort: a pin source the sweep could not file. {@code aborted} is the
-          // only field GcSummaries#artifactsSweep reads once it is set, sweep section or not.
+          // only field GcSummaries#artifactsSweep reads once it is set, sweep section or not. The
+          // step is FAILED on it (qits-3560): see expected(Row).
           row(PeerTarget.ARTIFACTS, GcProcess.ARTIFACTS_SWEEP,
-              "a registry handed a pin it cannot file", "sweepGc", GcContract::pinsFromBody,
+              ABORTED_SWEEP, "sweepGc", GcContract::pinsFromBody,
               "aborted"),
           // qits-deployments-service
           row(PeerTarget.DEPLOYMENTS, GcProcess.PINS_DEPLOYMENTS,

@@ -66,7 +66,8 @@ public record StepResult(
    *
    * <p><b>2xx is the only success.</b> A peer that answers 200 with an error object inside is that
    * peer's contract to fix; this service reports what it was told and stores the body whole, so a
-   * reader can see the disagreement.
+   * reader can see the disagreement. The one exception is a peer whose contract IS a 200 with its
+   * own failures inside it, read by {@link #ofReport}.
    *
    * @param summary reads the parsed answer and produces the human line. It is only called on a
    *     successful exchange, and it must tolerate a null tree — a bounded body does not parse.
@@ -94,6 +95,42 @@ public record StepResult(
       line = "answered " + answer.httpStatus() + "; the summary could not be read: " + e;
     }
     return new StepResult(RunStatus.SUCCEEDED, exchange.call(), answer, line, null, null);
+  }
+
+  /**
+   * {@link #of}, for a peer that answers 200 also when its run went wrong, and says so in the body:
+   * the artifacts sweep that aborted, refused a type or repaired a broken item (ticket qits-3560).
+   *
+   * <p><b>A 2xx whose body reports a problem is FAILED here, not SUCCEEDED.</b> Read as success, a
+   * collector that refuses every night is a green run every night. {@code problems} reads the parsed
+   * answer and returns null when it reports none, else the brief sentence that names them; the
+   * summary is kept beside it. A {@code problems} reader that cannot read the shape reports nothing,
+   * as a summary does.
+   */
+  public static StepResult ofReport(
+      PeerExchange exchange,
+      Function<PeerAnswer, String> summary,
+      Function<PeerAnswer, String> problems) {
+    StepResult result = of(exchange, summary);
+    if (result.status() != RunStatus.SUCCEEDED) {
+      return result;
+    }
+    String problem;
+    try {
+      problem = problems.apply(exchange.answer());
+    } catch (RuntimeException e) {
+      problem = null;
+    }
+    if (problem == null || problem.isBlank()) {
+      return result;
+    }
+    return new StepResult(
+        RunStatus.FAILED,
+        exchange.call(),
+        exchange.answer(),
+        result.summary(),
+        exchange.call().url() + " answered " + exchange.answer().httpStatus() + " and reported: " + problem,
+        null);
   }
 
   /**
